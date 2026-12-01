@@ -6,8 +6,16 @@ import {
   type StatusTone,
 } from '@/registry/components/dashboardblocks/status-label'
 import { formatNumber } from '@/registry/lib/dashboardblocks/format'
+import type { ComponentProps } from 'react'
 
-import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from '@/components/ui/avatar'
 
 import { cn } from '@/lib/utils'
 
@@ -76,8 +84,7 @@ const initialsSize: Record<AvatarSize, string> = {
   sm: 'text-xs',
 }
 
-interface PersonAvatarProps {
-  className?: string
+interface PersonAvatarProps extends Omit<ComponentProps<typeof Avatar>, 'size'> {
   person: Pick<Person, 'avatar' | 'name' | 'presence'>
   showPresence?: boolean
   /** @default 'default' */
@@ -86,13 +93,15 @@ interface PersonAvatarProps {
 
 /** Decorative: always show the person's name beside it, or in `sr-only` text. */
 function PersonAvatar({
+  children,
   className,
   person,
   showPresence = false,
   size = 'default',
+  ...props
 }: PersonAvatarProps) {
   return (
-    <Avatar aria-hidden size={size} className={className}>
+    <Avatar aria-hidden size={size} className={className} {...props}>
       {person.avatar && <AvatarImage src={person.avatar} alt='' />}
       <AvatarFallback
         // Not the primitive's colour: each person's initials take their own chart tint
@@ -106,6 +115,7 @@ function PersonAvatar({
           className={cn('ring-background', presenceConfig[person.presence].dot)}
         />
       )}
+      {children}
     </Avatar>
   )
 }
@@ -121,18 +131,6 @@ function PresenceLabel({ children, presence, ...props }: PresenceLabelProps) {
       {children ?? config.label}
     </StatusLabel>
   )
-}
-
-const stackCountSize: Record<AvatarSize, string> = {
-  default: 'size-8 text-xs',
-  lg: 'size-10 text-sm',
-  sm: 'size-6 text-xs',
-}
-
-const stackSpacing: Record<AvatarSize, string> = {
-  default: '-space-x-2',
-  lg: '-space-x-2',
-  sm: 'space-x-0',
 }
 
 interface AvatarStackProps {
@@ -156,25 +154,29 @@ function AvatarStack({
   const hidden = people.length - shown.length
 
   return (
-    <ul aria-label={label} className={cn('flex', stackSpacing[size], className)}>
+    <AvatarGroup
+      role='list'
+      aria-label={label}
+      className={cn(size === 'sm' && '-space-x-1', className)}
+    >
       {shown.map((person) => (
-        <li key={person.id} title={person.name} className='flex'>
-          <PersonAvatar person={person} size={size} className='ring-background ring-2' />
+        <PersonAvatar
+          key={person.id}
+          role='listitem'
+          title={person.name}
+          person={person}
+          size={size}
+        >
           <span className='sr-only'>{person.name}</span>
-        </li>
+        </PersonAvatar>
       ))}
       {hidden > 0 && (
-        <li
-          className={cn(
-            'bg-muted text-foreground ring-background relative flex shrink-0 items-center justify-center rounded-full font-medium tabular-nums ring-2',
-            stackCountSize[size],
-          )}
-        >
+        <AvatarGroupCount role='listitem' className='tabular-nums'>
           <span aria-hidden>+{hidden}</span>
           <span className='sr-only'>and {hidden} more</span>
-        </li>
+        </AvatarGroupCount>
       )}
-    </ul>
+    </AvatarGroup>
   )
 }
 

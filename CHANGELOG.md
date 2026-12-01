@@ -1,5 +1,11 @@
 # dashboardblocks
 
+## 1.27.4
+
+### Patch Changes
+
+- c99ebb3: `format`: `formatCurrency` takes `significant` to round a compact amount to that many significant digits, `$3.58M` and `$437K`. `forecast` adds `forecastEndLabel`, the label Scenarios writes beside each line's last point.
+
 ## 1.27.3
 
 ### Patch Changes

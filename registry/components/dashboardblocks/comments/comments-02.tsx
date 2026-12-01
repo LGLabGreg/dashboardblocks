@@ -20,6 +20,7 @@ import {
 import { formatList } from '@/registry/lib/dashboardblocks/format'
 import { startTransition, useId, useState } from 'react'
 
+import { AvatarGroup } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -144,16 +145,11 @@ const Comments2 = (props: Comments2Props) => {
   const notifies =
     mentioned.length > 0 ? (
       <span className='flex min-w-0 items-center gap-2'>
-        <span className='flex shrink-0 -space-x-1.5'>
+        <AvatarGroup className='shrink-0'>
           {mentioned.slice(0, 3).map((person) => (
-            <CommentAvatar
-              key={person.name}
-              author={person}
-              size='sm'
-              className='ring-background ring-2'
-            />
+            <CommentAvatar key={person.name} author={person} size='sm' />
           ))}
-        </span>
+        </AvatarGroup>
         <span className='truncate'>
           Notifies {formatList(mentioned.map((person) => person.name))}
         </span>

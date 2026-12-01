@@ -27,6 +27,7 @@ import {
   ForecastStatusLabel,
   forecastColors,
   forecastDash,
+  forecastEndLabel,
   getForecastAxis,
   projectGrowth,
 } from '@/registry/components/dashboardblocks/forecast'
@@ -156,21 +157,6 @@ const Forecast4 = (props: Forecast4Props) => {
     target ?? null,
   ])
 
-  const renderEndLabel =
-    (text: string) =>
-    ({ index, x, y }: { index?: number; x?: number | string; y?: number | string }) =>
-      index === rows.length - 1 ? (
-        <text
-          x={Number(x) + 6}
-          y={Number(y)}
-          dominantBaseline='middle'
-          fill='var(--color-muted-foreground)'
-          fontSize={11}
-        >
-          {text}
-        </text>
-      ) : null
-
   return (
     <BlockStateProvider errorMessage={errorMessage} state={state}>
       <Card>
@@ -262,7 +248,7 @@ const Forecast4 = (props: Forecast4Props) => {
                           activeDot={chartActiveDot}
                           dataKey={scenario.key}
                           dot={false}
-                          label={renderEndLabel(scenario.label)}
+                          label={forecastEndLabel(scenario.label, rows.length - 1)}
                           name={scenario.label}
                           stroke={forecastColors.forecast}
                           strokeDasharray={

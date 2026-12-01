@@ -488,6 +488,32 @@ function ProjectionBar({
   )
 }
 
+/** A recharts `Line`'s `label` that writes `text` beside the line's last point, at `lastIndex`. `strong` for the line the chart is about. */
+function forecastEndLabel(text: string, lastIndex: number, strong = false) {
+  return function ForecastEndLabel({
+    index,
+    x,
+    y,
+  }: {
+    index?: number
+    x?: number | string
+    y?: number | string
+  }) {
+    return index === lastIndex ? (
+      <text
+        x={Number(x) + (strong ? 8 : 6)}
+        y={Number(y)}
+        dominantBaseline='middle'
+        fill={strong ? 'var(--color-foreground)' : 'var(--color-muted-foreground)'}
+        fontSize={11}
+        fontWeight={strong ? 500 : undefined}
+      >
+        {text}
+      </text>
+    ) : null
+  }
+}
+
 export {
   ForecastStatusLabel,
   ForecastKey,
@@ -498,6 +524,7 @@ export {
   fitLinear,
   forecastColors,
   forecastDash,
+  forecastEndLabel,
   forecastStatusConfig,
   getDeadlineStatus,
   getForecastAxis,
