@@ -1,5 +1,12 @@
 # dashboardblocks
 
+## 1.27.5
+
+### Patch Changes
+
+- 56f3f74: `breakdown`: `BreakdownBar` takes `highlightIndex` to fade every segment but one, and `onActiveChange` to hear which segment the pointer is over.
+- 7d79cf2: `breakdown`: `BreakdownBar` takes `shares` to write each segment's share under it.
+
 ## 1.27.4
 
 ### Patch Changes

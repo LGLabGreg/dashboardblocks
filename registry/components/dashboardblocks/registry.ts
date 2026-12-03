@@ -180,6 +180,7 @@ export const components: Registry['items'] = [
     description:
       'Primitives for part-to-whole breakdowns: a segmented 100% bar, legend keys and share formatting.',
     registryDependencies: [
+      registryUrl('animated-number'),
       registryUrl('chart-panel'),
       registryUrl('table'),
       registryUrl('use-reveal'),

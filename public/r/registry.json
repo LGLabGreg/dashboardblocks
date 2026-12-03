@@ -201,6 +201,7 @@
       "title": "Breakdown",
       "description": "Primitives for part-to-whole breakdowns: a segmented 100% bar, legend keys and share formatting.",
       "registryDependencies": [
+        "https://www.dashboardblocks.com/r/animated-number.json",
         "https://www.dashboardblocks.com/r/chart-panel.json",
         "https://www.dashboardblocks.com/r/table.json",
         "https://www.dashboardblocks.com/r/use-reveal.json"

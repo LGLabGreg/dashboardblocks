@@ -1,5 +1,6 @@
 'use client'
 
+import { AnimatedNumber } from '@/registry/components/dashboardblocks/animated-number'
 import { useBlockState } from '@/registry/components/dashboardblocks/block-state'
 import {
   ChartPanelKey,
@@ -16,6 +17,7 @@ import {
 } from '@/registry/components/dashboardblocks/table'
 import { useReveal } from '@/registry/hooks/use-reveal'
 import { formatNumber, formatPercent } from '@/registry/lib/dashboardblocks/format'
+import { type PointerEvent, useRef } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -42,15 +44,42 @@ function formatShare(value: number, total: number, fractionDigits = 0) {
 interface BreakdownBarProps {
   animated?: boolean
   className?: string
+  /** Fades every segment but this one. */
+  highlightIndex?: number | null
+  /** Called with the segment under the pointer and its element, and with `null` once the pointer leaves the bar. */
+  onActiveChange?: (index: number | null, segment: HTMLElement | null) => void
   segments: BreakdownSegment[]
+  /** Writes each segment's share under it, leaving out a share its segment is too narrow to hold. */
+  shares?: boolean
 }
 
-function BreakdownBar({ animated = true, className, segments }: BreakdownBarProps) {
+function BreakdownBar({
+  animated = true,
+  className,
+  highlightIndex = null,
+  onActiveChange,
+  segments,
+  shares = false,
+}: BreakdownBarProps) {
   const { ref, revealed } = useReveal<HTMLDivElement>(animated)
   const state = useBlockState()
   const total = getTotal(segments)
+  const hovered = useRef<number | null>(null)
 
-  return (
+  const hover = (index: number | null, segment: HTMLElement | null) => {
+    if (hovered.current === index && (index === null || highlightIndex !== null)) return
+    hovered.current = index
+    onActiveChange?.(index, segment)
+  }
+
+  const fade = (index: number) =>
+    highlightIndex !== null && highlightIndex !== index && 'opacity-30'
+  const grow =
+    'min-w-0 basis-0 transition-[flex-grow,opacity] [transition-duration:1000ms,200ms] ease-[cubic-bezier(0.33,1,0.68,1)] motion-reduce:transition-none'
+  const shareOf = (segment: BreakdownSegment) =>
+    total > 0 ? Math.max(0, segment.value) / total : 0
+
+  const strip = (
     <div
       ref={ref}
       aria-hidden
@@ -62,20 +91,84 @@ function BreakdownBar({ animated = true, className, segments }: BreakdownBarProp
       )}
     >
       {!state &&
-        segments.map((segment) => {
-          const share = total > 0 ? Math.max(0, segment.value) / total : 0
+        segments.map((segment, index) => {
           return (
             <div
               key={segment.label}
-              className='h-full min-w-0 transition-[flex-grow] duration-1000 ease-[cubic-bezier(0.33,1,0.68,1)] motion-reduce:transition-none'
+              data-breakdown-segment
+              className={cn('h-full', grow, fade(index))}
               style={{
                 backgroundColor: segment.color,
-                flexBasis: 0,
-                flexGrow: revealed ? share : 0,
+                flexGrow: revealed ? shareOf(segment) : 0,
               }}
             />
           )
         })}
+    </div>
+  )
+
+  const bar =
+    shares && state !== 'empty' && state !== 'error' ? (
+      <div>
+        {strip}
+        <div aria-hidden className='mt-2 flex h-4 gap-0.5'>
+          {!state &&
+            segments.map((segment, index) => {
+              const share = shareOf(segment)
+              return (
+                <span
+                  key={segment.label}
+                  className={cn(
+                    'text-muted-foreground flex h-4 flex-wrap overflow-hidden text-xs tabular-nums',
+                    grow,
+                    fade(index),
+                  )}
+                  style={{ flexGrow: revealed ? share : 0 }}
+                >
+                  <span className='h-4' />
+                  <AnimatedNumber
+                    className='whitespace-nowrap'
+                    duration={1000}
+                    formatter={(value) =>
+                      formatPercent(value, { maximumFractionDigits: 0 })
+                    }
+                    value={share}
+                  />
+                </span>
+              )
+            })}
+        </div>
+      </div>
+    ) : (
+      strip
+    )
+
+  if (!onActiveChange) return bar
+
+  const find = (event: PointerEvent<HTMLDivElement>) => {
+    const marks = Array.from(
+      ref.current?.querySelectorAll<HTMLElement>('[data-breakdown-segment]') ?? [],
+    )
+    const index = marks.findIndex((mark, at) => {
+      const next = marks[at + 1]?.getBoundingClientRect().left
+      const box = mark.getBoundingClientRect()
+      return (
+        segments[at].value > 0 &&
+        event.clientX >= box.left &&
+        event.clientX < (next ?? box.right + 1)
+      )
+    })
+    hover(index === -1 ? null : index, index === -1 ? null : marks[index])
+  }
+
+  return (
+    <div
+      className='-my-2 py-2'
+      onPointerDown={state ? undefined : find}
+      onPointerLeave={state ? undefined : () => hover(null, null)}
+      onPointerMove={state ? undefined : find}
+    >
+      {bar}
     </div>
   )
 }
