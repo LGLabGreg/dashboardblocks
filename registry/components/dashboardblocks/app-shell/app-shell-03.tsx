@@ -11,6 +11,7 @@ import {
   PlanUsage,
   type PlanUsageProps,
   SearchButton,
+  SidebarSearch,
   SidebarUserMenu,
   type ThemeChoice,
   type UserMenuLink,
@@ -295,9 +296,7 @@ const AppShell3 = (props: AppShell3Props) => {
             value={workspace}
             workspaces={workspaces}
           />
-          {searchIn === 'sidebar' && (
-            <SearchButton collapseBelow='never' onOpen={onSearch} shortcut={false} />
-          )}
+          {searchIn === 'sidebar' && <SidebarSearch onOpen={onSearch} />}
         </SidebarHeader>
         <SidebarContent>
           <AppNav pathname={pathname} sections={sections} />

@@ -1,5 +1,5 @@
 // Override of registry/components/dashboardblocks/app-shell.tsx for React Aria
-// source-hash: b30684467d40
+// source-hash: 6a6c3f3e801f
 
 'use client'
 
@@ -854,6 +854,22 @@ function SearchButton({
   )
 }
 
+/** Search at the top of a sidebar. On a phone it closes the sheet before the search opens. The header's search listens for ⌘K. */
+function SidebarSearch({ onOpen }: { onOpen: () => void }) {
+  const closeMobile = useCloseMobileSidebar()
+
+  return (
+    <SearchButton
+      collapseBelow='never'
+      onOpen={() => {
+        closeMobile()
+        onOpen()
+      }}
+      shortcut={false}
+    />
+  )
+}
+
 interface AppPanelProps {
   /** The panel's content, such as a Copilot Panel, which fills its height. */
   children: ReactNode
@@ -1292,6 +1308,7 @@ export {
   PlanUsage,
   SearchButton,
   SidebarLayout,
+  SidebarSearch,
   SidebarUserMenu,
   TopNav,
   useDockedPanel,

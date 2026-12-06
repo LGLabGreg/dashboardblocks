@@ -55,9 +55,17 @@ const statColumns: Record<number, string> = {
   6: 'grid-cols-1 @lg:grid-cols-3 @4xl:grid-cols-6',
 }
 
-/** Columns for a row of `count` stats: one on a phone, then rows that never leave a stat alone. */
-function getStatColumns(count: number) {
-  return statColumns[count] ?? 'grid-cols-1 @md:grid-cols-2 @3xl:grid-cols-4'
+const compactStatColumns: Record<number, string> = {
+  4: 'grid-cols-2 @lg:grid-cols-4',
+}
+
+/** Columns for a row of `count` stats: one on a phone, then rows that never leave a stat alone. `compact` puts secondary stats (`text-2xl`) side by side sooner, two on a phone. */
+function getStatColumns(count: number, { compact = false }: { compact?: boolean } = {}) {
+  return (
+    (compact ? compactStatColumns[count] : undefined) ??
+    statColumns[count] ??
+    'grid-cols-1 @md:grid-cols-2 @3xl:grid-cols-4'
+  )
 }
 
 function getStatPlaceholders(count: number): StatMetric[] {

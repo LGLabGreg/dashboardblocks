@@ -1,5 +1,15 @@
 # dashboardblocks
 
+## 1.28.0
+
+### Minor Changes
+
+- 3a1461e: `chart-panel-03`: can show a headline for the whole range, the rest of the latest period hatched on top of its bar, a row of numbers under the chart (four side by side in a narrow card) with what their changes compare with, and values in any format, such as money. Each bar now rounds its own top segment, the average line sits above the bars, and the table screen readers get can name its period and shows a dash for a missing value.
+
+### Patch Changes
+
+- c7f65e7: `app-shell-03`: on a phone, picking a page from the sidebar's search now closes the menu sheet.
+
 ## 1.27.6
 
 ### Patch Changes

@@ -125,9 +125,11 @@ function ChartPanelTable<T extends object>({
               {columns.map((column, columnIndex) => {
                 const value = (row as Record<string, unknown>)[column.key]
                 const content =
-                  column.format && typeof value === 'number'
-                    ? column.format(value)
-                    : String(value)
+                  typeof value === 'number'
+                    ? (column.format?.(value) ?? String(value))
+                    : typeof value === 'string'
+                      ? value
+                      : '—'
                 return columnIndex === 0 ? (
                   <DataTableRowHead key={column.key}>{content}</DataTableRowHead>
                 ) : (

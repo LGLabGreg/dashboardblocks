@@ -60,6 +60,7 @@ export const examples: Registry['items'] = [
       registryUrl('block-state'),
       registryUrl('chart-panel'),
       registryUrl('kpi'),
+      registryUrl('stat-group'),
     ],
     files: [
       {

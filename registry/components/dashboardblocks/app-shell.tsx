@@ -862,6 +862,22 @@ function SearchButton({
   )
 }
 
+/** Search at the top of a sidebar. On a phone it closes the sheet before the search opens. The header's search listens for ⌘K. */
+function SidebarSearch({ onOpen }: { onOpen: () => void }) {
+  const closeMobile = useCloseMobileSidebar()
+
+  return (
+    <SearchButton
+      collapseBelow='never'
+      onOpen={() => {
+        closeMobile()
+        onOpen()
+      }}
+      shortcut={false}
+    />
+  )
+}
+
 interface AppPanelProps {
   /** The panel's content, such as a Copilot Panel, which fills its height. */
   children: ReactNode
@@ -1296,6 +1312,7 @@ export {
   PlanUsage,
   SearchButton,
   SidebarLayout,
+  SidebarSearch,
   SidebarUserMenu,
   TopNav,
   useDockedPanel,

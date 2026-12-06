@@ -2742,7 +2742,8 @@
         "card",
         "https://www.dashboardblocks.com/r/block-state.json",
         "https://www.dashboardblocks.com/r/chart-panel.json",
-        "https://www.dashboardblocks.com/r/kpi.json"
+        "https://www.dashboardblocks.com/r/kpi.json",
+        "https://www.dashboardblocks.com/r/stat-group.json"
       ],
       "files": [
         {
@@ -2760,7 +2761,7 @@
           "stat-group-01"
         ],
         "component": "ChartPanel3",
-        "props": "{ data?: Record<string, string | number> & { label: string; }[]; description: string; series: { color: string; key: string; label: string }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ data?: Record<string, string | number> & { label: string; }[]; description: string; format?: (value: number) => string; periodLabel?: string; rest?: { label: string; value: number }; series: { color: string; key: string; label: string }[]; stats?: { changeType?: \"percent\" | \"points\" | \"count\"; detail?: ReactNode; formatter?: (value: number) => string; goodDirection?: \"up\" | \"down\"; key: string; label: string; previous?: number; tone?: \"warning\" | \"bad\"; value: number }[]; statsComparison?: string; summary?: { changeType?: \"percent\" | \"points\" | \"count\"; comparison: string; format?: (value: number) => string; label: string; previous?: number; value: number }; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Monthly totals as stacked bars split by category, with the average and the latest total labelled."
     },
