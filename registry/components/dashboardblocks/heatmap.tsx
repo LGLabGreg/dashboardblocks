@@ -57,8 +57,9 @@ const rippleStyles = `
   }
 `
 
-function getHeatColor(t: number, color = 'var(--color-chart-2)') {
-  const share = Math.round(8 + Math.min(1, Math.max(0, t)) * 62)
+/** `t` runs from 0 to 1. `reach` is the colour's share at 1, in percent: a dense map with lines over it reads better at 100. */
+function getHeatColor(t: number, color = 'var(--color-chart-2)', reach = 70) {
+  const share = Math.round(8 + Math.min(1, Math.max(0, t)) * (reach - 8))
   return `color-mix(in oklab, ${color} ${share}%, var(--color-muted))`
 }
 
@@ -575,6 +576,8 @@ interface HeatmapLegendProps {
   flag?: string
   high?: string
   low?: string
+  /** Match the colours' `reach`. @default 70 */
+  reach?: number
   /** Match the grid's. @default 'square' */
   shape?: HeatmapShape
   /** @default 5 */
@@ -587,6 +590,7 @@ function HeatmapLegend({
   flag,
   high = 'More',
   low = 'Less',
+  reach,
   shape = 'square',
   steps = 5,
 }: HeatmapLegendProps) {
@@ -611,7 +615,7 @@ function HeatmapLegend({
             key={index}
             className={shape === 'dot' ? 'size-2.5 rounded-full' : 'size-3 rounded-[3px]'}
             style={{
-              backgroundColor: getHeatColor(index / (steps - 1), color),
+              backgroundColor: getHeatColor(index / (steps - 1), color, reach),
             }}
           />
         ))}

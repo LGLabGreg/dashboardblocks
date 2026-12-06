@@ -1,5 +1,13 @@
 # dashboardblocks
 
+## 1.27.6
+
+### Patch Changes
+
+- 428475c: `chart`: `ChartPlotProbe` reports where a chart's plot area sits, so labels drawn beside the chart line up with it.
+- aaa7abd: `gauge`: a `needle` indicator, a `range` drawn as a soft band on the track, labelled `marks`, a `target` that can be a range, and `stale` to grey out a reading that's out of date.
+- 35e8272: `heatmap`: `getHeatColor` and `HeatmapLegend` take `reach`, the colour's share at the top of the ramp, so a dense map can use the whole ramp.
+
 ## 1.27.5
 
 ### Patch Changes

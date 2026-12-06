@@ -122,6 +122,7 @@ const BAND_GAP = 1.5
 const SCALE_WIDTH = 3
 const HALO = 1.5
 const SURFACE = 'var(--gauge-surface, var(--color-card))'
+const LABEL_GAP = 14
 
 const round = (value: number) => Math.round(value * 100) / 100
 
@@ -140,6 +141,20 @@ function arcPath(startAngle: number, endAngle: number, radius: number) {
   return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y}`
 }
 
+interface GaugeRange {
+  from: number
+  to: number
+}
+
+/** A labelled tick across the scale, such as a peak or an average. */
+interface GaugeMark {
+  /** Drawn in the gauge's colour; the rest are muted. */
+  emphasis?: boolean
+  /** Written outside the arc, beside the tick. */
+  label?: string
+  value: number
+}
+
 interface GaugeProps {
   animated?: boolean
   /** Labelled ranges on the scale, in order from `min` to `max`. */
@@ -150,23 +165,50 @@ interface GaugeProps {
   color?: string
   colorByBand?: boolean
   formatScale?: (value: number) => string
-  /** @default 'fill' */
-  indicator?: 'fill' | 'marker'
+  /** `needle` points at the value from a hub, for a reading that moves. @default 'fill' */
+  indicator?: 'fill' | 'marker' | 'needle'
   label: string
   /** @default 100 */
   max?: number
   /** @default 0 */
   min?: number
   origin?: number
+  /** Labelled ticks across the scale, such as a peak and an average. When two labels would meet, the emphasised one is written. */
+  marks?: GaugeMark[]
   /** An earlier value, drawn as a faint tick across the scale. */
   previous?: number
+  /** A span of recent values, such as the last hour's low to high, drawn as a soft band on the track of a `needle` gauge. */
+  range?: GaugeRange
+  /** The value is out of date, such as while a live feed is down: a `needle` gauge's needle, range and marks turn grey where they are. */
+  stale?: boolean
   /** @default 180 */
   sweep?: 180 | 270
-  target?: number
+  /** One value, drawn as a tick, or a zone, drawn as a thin arc outside the track. */
+  target?: number | GaugeRange
   /** In hundredths of the gauge's width, 10 by default. */
   thickness?: number
   value: number
   valueText?: string
+}
+
+const NEEDLE_HUB = 4
+const NEEDLE_TIP = 1.4
+
+const needlePath = (length: number) => {
+  const lean = Math.asin((NEEDLE_HUB - NEEDLE_TIP) / length)
+  const cos = Math.cos(lean)
+  const sin = Math.sin(lean)
+  const hubX = round(NEEDLE_HUB * cos)
+  const hubY = round(CENTER - NEEDLE_HUB * sin)
+  const tipX = round(NEEDLE_TIP * cos)
+  const tipY = round(CENTER - length - NEEDLE_TIP * sin)
+  return [
+    `M ${round(CENTER + hubX)} ${hubY}`,
+    `A ${NEEDLE_HUB} ${NEEDLE_HUB} 0 1 1 ${round(CENTER - hubX)} ${hubY}`,
+    `L ${round(CENTER - tipX)} ${tipY}`,
+    `A ${NEEDLE_TIP} ${NEEDLE_TIP} 0 0 1 ${round(CENTER + tipX)} ${tipY}`,
+    'Z',
+  ].join(' ')
 }
 
 function Gauge({
@@ -181,8 +223,11 @@ function Gauge({
   label,
   max = 100,
   min = 0,
+  marks = [],
   origin = min,
   previous,
+  range,
+  stale = false,
   sweep = 180,
   target,
   thickness = 10,
@@ -208,6 +253,7 @@ function Gauge({
   const gradientFrom = polar(angleOf(origin), radius)
   const gradientTo = polar(angleOf(value), radius)
   const gradient =
+    indicator === 'fill' &&
     Math.hypot(gradientTo.x - gradientFrom.x, gradientTo.y - gradientFrom.y) > 4
   const valueShare = getGaugeShare(value, min, max)
   const originShare = getGaugeShare(origin, min, max)
@@ -236,6 +282,52 @@ function Gauge({
         }
       : undefined
 
+  const targetZone = typeof target === 'object' ? target : undefined
+  const targetValue = typeof target === 'number' ? target : undefined
+  const outerEdge = radius + thickness / 2 + 2.5
+  const needleColor = stale
+    ? 'var(--color-muted-foreground)'
+    : `color-mix(in oklab, ${tint} 78%, var(--color-foreground))`
+  const shownMarks = marks.filter((mark) => mark.value >= min && mark.value <= max)
+  const labels = [...shownMarks]
+    .filter((mark) => mark.label)
+    .sort((a, b) => Number(Boolean(b.emphasis)) - Number(Boolean(a.emphasis)))
+    .reduce<GaugeMark[]>(
+      (kept, mark) =>
+        kept.some(
+          (other) => Math.abs(angleOf(other.value) - angleOf(mark.value)) < LABEL_GAP,
+        )
+          ? kept
+          : [...kept, mark],
+      [],
+    )
+  const labelSides = new Set(
+    labels.map((mark) => {
+      const angle = angleOf(mark.value)
+      return Math.abs(angle) < 18 ? 'top' : angle > 0 ? 'end' : 'start'
+    }),
+  )
+  const markLabel = (at: number) => {
+    const angle = angleOf(at)
+    const point = polar(angle, outerEdge + 3)
+    const side = Math.abs(angle) < 18 ? 'top' : angle > 0 ? 'end' : 'start'
+    const steep = Math.abs(angle) > 55
+    return {
+      left: `${point.x}%`,
+      top: `${(point.y / height) * 100}%`,
+      transform:
+        side === 'top'
+          ? 'translate(-50%, -100%)'
+          : side === 'end'
+            ? steep
+              ? 'translate(-50%, -110%)'
+              : 'translate(0, -85%)'
+            : steep
+              ? 'translate(-50%, -110%)'
+              : 'translate(-100%, -85%)',
+    }
+  }
+
   const motion =
     'duration-1000 ease-[cubic-bezier(0.33,1,0.68,1)] motion-reduce:transition-none'
   const scaleEnd = polar(startAngle, radius)
@@ -250,7 +342,13 @@ function Gauge({
       aria-valuemin={state ? undefined : min}
       aria-valuenow={state ? undefined : value}
       aria-valuetext={state ? undefined : valueText}
-      className={cn('relative shrink-0', className)}
+      className={cn(
+        'relative shrink-0',
+        labels.length > 0 && 'pt-6',
+        labelSides.has('start') && 'pl-12',
+        labelSides.has('end') && 'pr-12',
+        className,
+      )}
     >
       <div className='relative'>
         <svg
@@ -280,17 +378,24 @@ function Gauge({
               </linearGradient>
             </defs>
           )}
-          {(state || indicator === 'fill' || bands.length === 0) && (
+          {(state || indicator !== 'marker' || bands.length === 0) && (
             <path
               d={track}
               className={state ? 'stroke-muted' : undefined}
               style={
                 state
                   ? undefined
-                  : { stroke: `color-mix(in oklab, ${tint} 14%, transparent)` }
+                  : {
+                      stroke:
+                        indicator === 'needle'
+                          ? 'color-mix(in oklab, var(--color-foreground) 8%, transparent)'
+                          : `color-mix(in oklab, ${tint} 14%, transparent)`,
+                    }
               }
               strokeLinecap='round'
-              strokeWidth={state ? thickness : thickness + HALO * 2}
+              strokeWidth={
+                state || indicator === 'needle' ? thickness : thickness + HALO * 2
+              }
             />
           )}
           {!state &&
@@ -331,6 +436,36 @@ function Gauge({
                 </g>
               )
             })}
+          {!state && range && range.to > range.from && (
+            <path
+              d={arcPath(
+                angleOf(Math.max(min, range.from)),
+                angleOf(Math.min(max, range.to)),
+                radius,
+              )}
+              className='transition-[stroke] duration-300'
+              stroke={
+                stale
+                  ? 'color-mix(in oklab, var(--color-muted-foreground) 22%, transparent)'
+                  : `color-mix(in oklab, ${tint} 32%, transparent)`
+              }
+              strokeLinecap='round'
+              strokeWidth={thickness}
+            />
+          )}
+          {!state && targetZone && targetZone.to > targetZone.from && (
+            <path
+              d={arcPath(
+                angleOf(Math.max(min, targetZone.from)),
+                angleOf(Math.min(max, targetZone.to)),
+                outerEdge,
+              )}
+              stroke='var(--color-foreground)'
+              strokeLinecap='round'
+              strokeOpacity={0.5}
+              strokeWidth={0.8}
+            />
+          )}
           {!state && indicator === 'fill' && (
             <path
               d={track}
@@ -344,29 +479,50 @@ function Gauge({
               strokeWidth={thickness}
             />
           )}
-          {!state && target !== undefined && target >= min && target <= max && (
-            <g strokeLinecap='round'>
-              {[
-                { stroke: SURFACE, width: 5 },
-                { stroke: 'var(--color-foreground)', width: 2 },
-              ].map((line) => {
-                const angle = angleOf(target)
-                const inner = polar(angle, radius - thickness / 2 - 2.5)
-                const outer = polar(angle, radius + thickness / 2 + 2.5)
-                return (
-                  <line
-                    key={line.width}
-                    stroke={line.stroke}
-                    strokeWidth={line.width}
-                    x1={inner.x}
-                    x2={outer.x}
-                    y1={inner.y}
-                    y2={outer.y}
-                  />
-                )
-              })}
-            </g>
-          )}
+          {!state &&
+            shownMarks.map((mark) => {
+              const inner = polar(angleOf(mark.value), radius - thickness / 2 - 1.5)
+              const outer = polar(angleOf(mark.value), radius + thickness / 2)
+              return (
+                <line
+                  key={`${mark.label ?? ''}-${mark.value}`}
+                  className={mark.emphasis ? undefined : 'stroke-muted-foreground'}
+                  stroke={mark.emphasis ? (stale ? needleColor : tint) : undefined}
+                  strokeLinecap='round'
+                  strokeWidth={mark.emphasis ? 1.2 : 0.9}
+                  x1={inner.x}
+                  x2={outer.x}
+                  y1={inner.y}
+                  y2={outer.y}
+                />
+              )
+            })}
+          {!state &&
+            targetValue !== undefined &&
+            targetValue >= min &&
+            targetValue <= max && (
+              <g strokeLinecap='round'>
+                {[
+                  { stroke: SURFACE, width: 5 },
+                  { stroke: 'var(--color-foreground)', width: 2 },
+                ].map((line) => {
+                  const angle = angleOf(targetValue)
+                  const inner = polar(angle, radius - thickness / 2 - 2.5)
+                  const outer = polar(angle, radius + thickness / 2 + 2.5)
+                  return (
+                    <line
+                      key={line.width}
+                      stroke={line.stroke}
+                      strokeWidth={line.width}
+                      x1={inner.x}
+                      x2={outer.x}
+                      y1={inner.y}
+                      y2={outer.y}
+                    />
+                  )
+                })}
+              </g>
+            )}
           {!state && previousTick && (
             <line
               className='stroke-muted-foreground'
@@ -379,25 +535,65 @@ function Gauge({
               y2={previousTick.outer.y}
             />
           )}
-          {!state && (indicator === 'marker' || valueShare !== originShare) && (
+          {!state && indicator === 'needle' && (
             <g
-              className={cn('drop-shadow-sm transition-transform', motion)}
+              className='transition-transform duration-700 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none'
               style={{
                 transform: `rotate(${round(startAngle + shown * sweep)}deg)`,
                 transformOrigin: `${CENTER}px ${CENTER}px`,
               }}
             >
-              <circle
-                cx={CENTER}
-                cy={CENTER - radius}
-                fill={`color-mix(in oklab, ${knobColor} 80%, var(--color-foreground))`}
-                r={thickness / 2 + 1}
+              <path
+                d={needlePath(radius - thickness / 2 - 4)}
+                className='transition-[fill] duration-300'
+                fill={needleColor}
                 stroke={SURFACE}
-                strokeWidth={2}
+                strokeLinejoin='round'
+                strokeWidth={0.8}
               />
             </g>
           )}
+          {!state &&
+            indicator !== 'needle' &&
+            (indicator === 'marker' || valueShare !== originShare) && (
+              <g
+                className={cn('drop-shadow-sm transition-transform', motion)}
+                style={{
+                  transform: `rotate(${round(startAngle + shown * sweep)}deg)`,
+                  transformOrigin: `${CENTER}px ${CENTER}px`,
+                }}
+              >
+                <circle
+                  cx={CENTER}
+                  cy={CENTER - radius}
+                  fill={`color-mix(in oklab, ${knobColor} 80%, var(--color-foreground))`}
+                  r={thickness / 2 + 1}
+                  stroke={SURFACE}
+                  strokeWidth={2}
+                />
+              </g>
+            )}
         </svg>
+        {!state && labels.length > 0 && (
+          <div
+            aria-hidden
+            className='text-muted-foreground pointer-events-none absolute inset-0 text-xs whitespace-nowrap tabular-nums'
+          >
+            {labels.map((mark) => (
+              <span
+                key={`${mark.label}-${mark.value}`}
+                className={cn(
+                  'absolute',
+                  mark.emphasis && 'font-medium',
+                  mark.emphasis && !stale && 'text-foreground',
+                )}
+                style={markLabel(mark.value)}
+              >
+                {mark.label}
+              </span>
+            ))}
+          </div>
+        )}
         {children && (
           <div
             aria-hidden={state ? undefined : true}
@@ -562,7 +758,9 @@ export {
 
 export type {
   GaugeBand,
+  GaugeMark,
   GaugeProps,
+  GaugeRange,
   GaugeTone,
   GaugeToneConfig,
   GaugeValueProps,

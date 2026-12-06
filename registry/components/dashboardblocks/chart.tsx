@@ -170,6 +170,25 @@ function chartHatchFill(color: string) {
   return `repeating-linear-gradient(-45deg, color-mix(in oklab, ${color} 55%, transparent) 0 2px, color-mix(in oklab, ${color} 18%, transparent) 2px 5px)`
 }
 
+interface ChartPlot {
+  width: number
+  x: number
+}
+
+/**
+ * Reports the plot area's left edge and width, in px from the chart's left, so HTML beside the
+ * chart (labels above a band, a picker over the bars) can line up with it. Render it inside the chart.
+ */
+function ChartPlotProbe({ onPlot }: { onPlot: (plot: ChartPlot) => void }) {
+  const plot = usePlotArea()
+  const x = plot?.x ?? 0
+  const width = plot?.width ?? 0
+  useEffect(() => {
+    if (width > 0) onPlot({ width, x })
+  }, [onPlot, width, x])
+  return null
+}
+
 /** A gradient or pattern id that is safe inside `url(#…)`. */
 function useChartId() {
   return useId().replace(/:/g, '')
@@ -1084,6 +1103,7 @@ function ChartMarkerKey({
 }
 
 export {
+  ChartPlotProbe,
   ChartFloatingTooltip,
   ChartHatch,
   ChartHoverBar,
@@ -1121,6 +1141,7 @@ export {
 }
 
 export type {
+  ChartPlot,
   ChartEdgeTickProps,
   ChartHoverBarLook,
   ChartHoverBarProps,

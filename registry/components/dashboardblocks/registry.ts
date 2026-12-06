@@ -489,7 +489,7 @@ export const components: Registry['items'] = [
     type: 'registry:component',
     title: 'Gauge',
     description:
-      'Primitives for gauges and scores: a semicircle or three-quarter arc gauge built as a meter, with labelled bands, a target tick and an animated fill, band labels as coloured words, plus band, weighted score and NPS helpers.',
+      'Primitives for gauges and scores: a semicircle or three-quarter arc gauge built as a meter, with labelled bands, a target tick or zone and an animated fill, or a needle for a live reading with a band of recent values, labelled ticks such as a peak and an average, and a grey look while the reading is out of date; band labels as coloured words, plus band, weighted score and NPS helpers.',
     registryDependencies: [
       registryUrl('format'),
       registryUrl('status-label'),
