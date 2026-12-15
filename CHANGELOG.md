@@ -1,5 +1,18 @@
 # dashboardblocks
 
+## 1.29.0
+
+### Minor Changes
+
+- 2ce0320: `breadcrumb-trail`: a new part for a trail of where the person is, each step above the current one a button back to it. `files` no longer exports `FileBreadcrumbs`; `files-04` uses `BreadcrumbTrail`: if you import `FileBreadcrumbs`, add `breadcrumb-trail` and pass `label='Folder path'`.
+
+### Patch Changes
+
+- bae85a7: `chart`: adds `chartAlignedTicks`, round ticks over a set number of steps, so a second value axis shares the first one's gridlines.
+- a8d82ec: `geo`: `useMapReadout` also returns `showPoint` and `hide`, so a list beside a map can light its points, and places the tooltip on an SVG point's own middle.
+- ad78a04: `geo`: exports `niceFloor`, the rounding `DotMapLegend` uses for its sizes, so other size keys can step the same way.
+- 9c9ab82: `format`: adds `monthIndex` and `monthStart`, which count months and turn a count back into the first of its month, so months line up by arithmetic across a year end.
+
 ## 1.28.0
 
 ### Minor Changes

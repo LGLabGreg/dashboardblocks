@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { ChartEdgeTick, layoutChartMarkers } from './chart'
+import { chartAlignedTicks, ChartEdgeTick, layoutChartMarkers } from './chart'
 
 const plot = { left: 0, right: 500 }
 
@@ -74,5 +74,16 @@ describe('ChartEdgeTick', () => {
     const markup = tick(1, 300, 300)
     assert.match(markup, /text-anchor="middle"/)
     assert.match(markup, / x="300"/)
+  })
+})
+
+describe('chartAlignedTicks', () => {
+  it('spreads round ticks over the given number of steps', () => {
+    // 49.8 to 59.4 with a tenth of the range as room is 48.84 to 60.36: steps of 5 from 45 cover it in four.
+    assert.deepEqual(chartAlignedTicks([59.4, 49.8, 55.1], 4), [45, 50, 55, 60, 65])
+    // Over five steps, 2.5 from 47.5 stops at 60, short of 60.36, so it stays at steps of 5.
+    assert.deepEqual(chartAlignedTicks([59.4, 49.8, 55.1], 5), [45, 50, 55, 60, 65, 70])
+    // A narrow spread, 30 to 32 with room 29.8 to 32.2, fits steps of 1 from 29.
+    assert.deepEqual(chartAlignedTicks([30, 32], 4), [29, 30, 31, 32, 33])
   })
 })

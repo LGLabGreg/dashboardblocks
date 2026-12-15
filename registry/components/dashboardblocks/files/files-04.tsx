@@ -8,11 +8,11 @@ import {
   type BlockStateProps,
   getBlockState,
 } from '@/registry/components/dashboardblocks/block-state'
+import { BreadcrumbTrail } from '@/registry/components/dashboardblocks/breadcrumb-trail'
 import { Details } from '@/registry/components/dashboardblocks/details'
 import {
   type FileAction,
   FileActionsMenu,
-  FileBreadcrumbs,
   FileKindIcon,
   fileKindConfig,
   formatFileSize,
@@ -251,7 +251,8 @@ const Files4 = (props: Files4Props) => {
     <BlockStateProvider errorMessage={errorMessage} state={state}>
       <section className='@container flex flex-col gap-3'>
         <header className='flex flex-col gap-0.5'>
-          <FileBreadcrumbs
+          <BreadcrumbTrail
+            label='Folder path'
             items={path.map((item) => ({ id: item.id, label: item.name }))}
             onNavigate={open}
             className='-mx-1 [&_ol]:text-base [&_[aria-current]]:font-semibold [&_[aria-current]]:tracking-tight'

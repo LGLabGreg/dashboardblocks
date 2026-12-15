@@ -271,6 +271,25 @@ function chartNiceTicks(max: number, intervals = 5) {
   )
 }
 
+/** Round ticks that cover `values` in exactly `steps` steps, so a second axis shares the first one's gridlines. */
+function chartAlignedTicks(values: number[], steps: number) {
+  const low = Math.min(...values)
+  const high = Math.max(...values)
+  const room = (high - low) * 0.1 || Math.abs(high) * 0.05 || 1
+  const min = low - room
+  const max = high + room
+  const scale = 10 ** Math.floor(Math.log10((max - min) / steps))
+  for (const step of [...NICE_STEPS, 10, 20, 25, 50].map((nice) => nice * scale)) {
+    const start = Math.floor(min / step) * step
+    if (start + steps * step >= max) {
+      return Array.from({ length: steps + 1 }, (_, index) =>
+        Number((start + index * step).toPrecision(12)),
+      )
+    }
+  }
+  return []
+}
+
 /** Whether the tooltip is on this point: `true` or `false`, or `null` while it's on none. */
 function useChartHovered(point: unknown): boolean | null {
   const points = useActiveTooltipDataPoints()
@@ -388,9 +407,22 @@ function chartBarValueLabel(
   }
 }
 
-function ChartTooltipFrame({ children }: { children: ReactNode }) {
+interface ChartTooltipFrameProps {
+  children: ReactNode
+  /** `sm` holds one value with no heading, such as the value at a crosshair shared with the chart the pointer is in. @default 'default' */
+  size?: 'default' | 'sm'
+}
+
+function ChartTooltipFrame({ children, size = 'default' }: ChartTooltipFrameProps) {
   return (
-    <div className='bg-popover text-popover-foreground grid min-w-32 items-start gap-1.5 rounded-md px-2.5 py-1.5 text-xs shadow-md ring-1 ring-foreground/10'>
+    <div
+      className={cn(
+        'bg-popover text-popover-foreground grid items-start gap-1.5 rounded-md text-xs shadow-md ring-1 ring-foreground/10',
+        size === 'sm'
+          ? 'px-1.5 py-0.5 font-medium tabular-nums'
+          : 'min-w-32 px-2.5 py-1.5',
+      )}
+    >
       {children}
     </div>
   )
@@ -1119,6 +1151,7 @@ export {
   TinyBarChart,
   TinyLineChart,
   chartActiveDot,
+  chartAlignedTicks,
   chartAxisProps,
   chartBarCursor,
   chartBarValueLabel,

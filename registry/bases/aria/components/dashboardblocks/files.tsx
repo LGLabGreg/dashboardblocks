@@ -1,5 +1,5 @@
 // Override of registry/components/dashboardblocks/files.tsx for React Aria
-// source-hash: 7c9271e64c74
+// source-hash: 1bfb50ed1e82
 
 'use client'
 
@@ -933,68 +933,8 @@ function FileActionsMenu({
   )
 }
 
-interface FileBreadcrumb {
-  id: string
-  label: string
-}
-
-function FileBreadcrumbs({
-  className,
-  items,
-  label = 'Folder path',
-  onNavigate,
-}: {
-  className?: string
-  items: FileBreadcrumb[]
-  /** @default 'Folder path' */
-  label?: string
-  onNavigate: (id: string) => void
-}) {
-  return (
-    <nav aria-label={label} className={cn('min-w-0', className)}>
-      <ol className='text-muted-foreground flex flex-wrap items-center gap-1 text-sm'>
-        {items.map((item, index) => {
-          const current = index === items.length - 1
-          return (
-            <li key={item.id} className='flex min-w-0 items-center gap-1'>
-              {current ? (
-                <span
-                  aria-current='page'
-                  className='text-foreground truncate px-1 font-medium'
-                >
-                  {item.label}
-                </span>
-              ) : (
-                <>
-                  <button
-                    type='button'
-                    onClick={() => onNavigate(item.id)}
-                    className='hover:text-foreground focus-visible:ring-ring/50 truncate rounded-sm px-1 transition-colors outline-none focus-visible:ring-3'
-                  >
-                    {item.label}
-                  </button>
-                  <IconPlaceholder
-                    lucide='ChevronRightIcon'
-                    tabler='IconChevronRight'
-                    hugeicons='ArrowRight01Icon'
-                    phosphor='CaretRightIcon'
-                    remixicon='RiArrowRightSLine'
-                    aria-hidden
-                    className='size-3.5 shrink-0'
-                  />
-                </>
-              )}
-            </li>
-          )
-        })}
-      </ol>
-    </nav>
-  )
-}
-
 export {
   FileActionsMenu,
-  FileBreadcrumbs,
   FileDropzone,
   FileKindIcon,
   FileUploadItem,
@@ -1011,7 +951,6 @@ export {
 
 export type {
   FileAction,
-  FileBreadcrumb,
   FileDropzoneProps,
   FileKindIconProps,
   FileKind,

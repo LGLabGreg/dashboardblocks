@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "breadcrumb-trail",
+  "title": "Breadcrumb Trail",
+  "description": "A trail of where the person is, from the top down, with each step above the current one a button that goes back to it.",
+  "files": [
+    {
+      "path": "registry/components/dashboardblocks/breadcrumb-trail.tsx",
+      "content": "'use client'\n\nimport { IconPlaceholder } from '@/registry/icons/icon-placeholder'\n\nimport { cn } from '@/lib/utils'\n\ninterface BreadcrumbTrailItem {\n  id: string\n  label: string\n}\n\ninterface BreadcrumbTrailProps {\n  className?: string\n  /** From the top down; the last item is where the person is now. */\n  items: BreadcrumbTrailItem[]\n  /** The trail's accessible name, such as `Folder path`. */\n  label: string\n  onNavigate: (id: string) => void\n}\n\nfunction BreadcrumbTrail({ className, items, label, onNavigate }: BreadcrumbTrailProps) {\n  return (\n    <nav\n      aria-label={label}\n      data-slot='breadcrumb-trail'\n      className={cn('min-w-0', className)}\n    >\n      <ol className='text-muted-foreground flex flex-wrap items-center gap-1 text-sm'>\n        {items.map((item, index) => {\n          const current = index === items.length - 1\n          return (\n            <li key={item.id} className='flex min-w-0 items-center gap-1'>\n              {current ? (\n                <span\n                  aria-current='page'\n                  className='text-foreground truncate px-1 font-medium'\n                >\n                  {item.label}\n                </span>\n              ) : (\n                <>\n                  <button\n                    type='button'\n                    onClick={() => onNavigate(item.id)}\n                    className='hover:text-foreground focus-visible:ring-ring/50 truncate rounded-sm px-1 transition-colors outline-none focus-visible:ring-3'\n                  >\n                    {item.label}\n                  </button>\n                  <IconPlaceholder\n                    lucide='ChevronRightIcon'\n                    tabler='IconChevronRight'\n                    hugeicons='ArrowRight01Icon'\n                    phosphor='CaretRightIcon'\n                    remixicon='RiArrowRightSLine'\n                    aria-hidden\n                    className='size-3.5 shrink-0'\n                  />\n                </>\n              )}\n            </li>\n          )\n        })}\n      </ol>\n    </nav>\n  )\n}\n\nexport { BreadcrumbTrail }\nexport type { BreadcrumbTrailItem, BreadcrumbTrailProps }\n",
+      "type": "registry:component",
+      "target": "@components/dashboardblocks/breadcrumb-trail.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -76,6 +76,7 @@ export const examples: Registry['items'] = [
     registryDependencies: [
       registryUrl('activity-feed'),
       registryUrl('block-state'),
+      registryUrl('breadcrumb-trail'),
       registryUrl('details'),
       registryUrl('files'),
       registryUrl('format'),

@@ -112,6 +112,10 @@ function StarRating({ className, max = 5, value }: StarRatingProps) {
   )
 }
 
+/** Sets the sentiment colours for light and dark on an element that draws with `sentimentColors`. */
+const sentimentVars =
+  '[--sentiment-negative:var(--color-red-500)] [--sentiment-positive:var(--color-emerald-600)] dark:[--sentiment-negative:var(--color-red-400)] dark:[--sentiment-positive:var(--color-emerald-500)]'
+
 const sentimentColors = {
   negative: 'var(--sentiment-negative, var(--color-red-500))',
   neutral: 'color-mix(in oklab, var(--color-muted-foreground) 35%, transparent)',
@@ -232,10 +236,7 @@ function SentimentChart({
   topics,
 }: SentimentChartProps) {
   const state = useBlockState()
-  const wrapperClassName = cn(
-    'flex flex-col gap-3 [--sentiment-negative:var(--color-red-500)] [--sentiment-positive:var(--color-emerald-600)] dark:[--sentiment-negative:var(--color-red-400)] dark:[--sentiment-positive:var(--color-emerald-500)]',
-    className,
-  )
+  const wrapperClassName = cn('flex flex-col gap-3', sentimentVars, className)
   const legend = (
     <ChartPanelLegend
       items={(['negative', 'neutral', 'positive'] as const).map((sentiment) => ({
@@ -354,6 +355,7 @@ export {
   getNetSentiment,
   getRatingSummary,
   sentimentColors,
+  sentimentVars,
 }
 
 export type { SentimentChartProps, SentimentCounts, SentimentTopic, StarRatingProps }

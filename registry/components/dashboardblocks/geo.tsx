@@ -39,6 +39,7 @@ import { cn } from '@/lib/utils'
 
 interface MapPoint {
   id: string
+  /** For an SVG point, in its own user space: the tooltip points there. */
   x: number
   y: number
 }
@@ -56,24 +57,35 @@ function useMapReadout(points: MapPoint[]) {
   const container = useRef<HTMLDivElement>(null)
   const current = points.find((point) => point.id === cursor) ?? points[0]
 
-  const show = (id: string, element: HTMLElement) => {
+  const show = (id: string, element: Element) => {
     const origin = container.current?.getBoundingClientRect()
     if (!origin) return
     const box = element.getBoundingClientRect()
-    const x = box.left - origin.left + box.width / 2
-    setActive({
-      flip: x > origin.width / 2,
-      id,
-      x,
-      y: box.top - origin.top + box.height / 2,
-    })
+    let x = box.left - origin.left + box.width / 2
+    let y = box.top - origin.top + box.height / 2
+    const point = points.find((item) => item.id === id)
+    const matrix = element instanceof SVGGraphicsElement ? element.getScreenCTM() : null
+    if (point && matrix) {
+      const at = new DOMPoint(point.x, point.y).matrixTransform(matrix)
+      x = at.x - origin.left
+      y = at.y - origin.top
+    }
+    setActive({ flip: x > origin.width / 2, id, x, y })
+  }
+
+  const findPoint = (id: string) =>
+    container.current?.querySelector<HTMLElement | SVGElement>(
+      `[data-map-point="${CSS.escape(id)}"]`,
+    )
+
+  const showPoint = (id: string) => {
+    const element = findPoint(id)
+    if (element) show(id, element)
   }
 
   const focusPoint = (id: string) => {
     setCursor(id)
-    container.current
-      ?.querySelector<HTMLElement>(`[data-map-point="${CSS.escape(id)}"]`)
-      ?.focus()
+    findPoint(id)?.focus()
   }
 
   const nearest = (dx: number, dy: number) => {
@@ -127,18 +139,20 @@ function useMapReadout(points: MapPoint[]) {
 
   const getPointProps = (id: string) => ({
     'data-map-point': id,
-    onClick: (event: MouseEvent<HTMLElement>) => show(id, event.currentTarget),
-    onFocus: (event: FocusEvent<HTMLElement>) => {
+    onClick: (event: MouseEvent<Element>) => show(id, event.currentTarget),
+    onFocus: (event: FocusEvent<Element>) => {
       setCursor(id)
       show(id, event.currentTarget)
     },
-    onPointerEnter: (event: PointerEvent<HTMLElement>) => show(id, event.currentTarget),
+    onPointerEnter: (event: PointerEvent<Element>) => show(id, event.currentTarget),
     onPointerLeave: () => setActive((shown) => (shown?.id === id ? null : shown)),
     tabIndex: id === current?.id ? 0 : -1,
   })
 
   return {
     active,
+    hide: () => setActive(null),
+    showPoint,
     containerProps: {
       onBlur,
       onKeyDown,
@@ -831,6 +845,7 @@ function DotMapLegend({
 }
 
 export {
+  niceFloor,
   DotMap,
   DotMapLegend,
   GeoTable,

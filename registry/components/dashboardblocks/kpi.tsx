@@ -125,8 +125,8 @@ interface KPIChangeProps extends KPIChangeInput {
   inline?: boolean
   /** What the change is measured against, after `vs`, such as `last month`. A leading `in`, `on`, `at` or `by` is dropped. */
   comparison: string
-  /** Use `down` for metrics like churn or latency, where a decrease is good. */
-  goodDirection?: 'up' | 'down'
+  /** Use `down` for metrics like churn or latency, where a decrease is good, and `neutral` where neither is, such as spend. */
+  goodDirection?: 'up' | 'down' | 'neutral'
   /** `short` shows only the change, such as an up arrow and `12.5%`, and gives screen readers the rest. @default 'sentence' */
   variant?: 'sentence' | 'short'
 }
@@ -173,7 +173,9 @@ function KPIChange({
         change={change}
         className={cn(
           'font-medium tabular-nums',
+          goodDirection === 'neutral' && 'text-foreground',
           change !== 0 &&
+            goodDirection !== 'neutral' &&
             (good
               ? 'text-emerald-700 dark:text-emerald-400'
               : 'text-red-700 dark:text-red-400'),

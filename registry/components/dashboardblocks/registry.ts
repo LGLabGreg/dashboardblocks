@@ -1027,6 +1027,19 @@ export const components: Registry['items'] = [
     ],
   },
   {
+    name: 'breadcrumb-trail',
+    type: 'registry:component',
+    title: 'Breadcrumb Trail',
+    description:
+      'A trail of where the person is, from the top down, with each step above the current one a button that goes back to it.',
+    files: [
+      {
+        path: 'registry/components/dashboardblocks/breadcrumb-trail.tsx',
+        type: 'registry:component',
+      },
+    ],
+  },
+  {
     name: 'change-amount',
     type: 'registry:component',
     title: 'Change Amount',
@@ -1398,7 +1411,7 @@ export const components: Registry['items'] = [
     type: 'registry:component',
     title: 'Files',
     description:
-      'Primitives for files: a dropzone around a real file input that checks type, size and count, a provider-agnostic upload hook with progress, cancel, retry and a concurrency limit, ruled upload rows with a progress bar and their status in words, icons for eleven kinds of file from the name or MIME type, en-US file sizes, a file actions menu and folder breadcrumbs.',
+      'Primitives for files: a dropzone around a real file input that checks type, size and count, a provider-agnostic upload hook with progress, cancel, retry and a concurrency limit, ruled upload rows with a progress bar and their status in words, icons for eleven kinds of file from the name or MIME type, en-US file sizes and a file actions menu.',
     registryDependencies: [
       'button',
       'dropdown-menu',
