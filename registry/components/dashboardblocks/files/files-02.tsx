@@ -27,6 +27,7 @@ import {
   formatFileSize,
   getFileKind,
 } from '@/registry/components/dashboardblocks/files'
+import { FilterBar } from '@/registry/components/dashboardblocks/filter-bar'
 import { DataTableRowLink } from '@/registry/components/dashboardblocks/table'
 import { PersonAvatar } from '@/registry/components/dashboardblocks/team'
 import { IconPlaceholder } from '@/registry/icons/icon-placeholder'
@@ -342,7 +343,7 @@ const Files2 = (props: Files2Props) => {
               <p className='text-muted-foreground text-sm'>{shownDescription}</p>
             </BlockReady>
           </header>
-          <div className='flex min-h-9 flex-wrap items-center gap-2'>
+          <FilterBar className='min-h-9'>
             {selected.length > 0 ? (
               <DataTableSelectionBar className='w-full' table={table}>
                 <Button variant='outline' size='sm' onClick={() => download(selected)}>
@@ -367,7 +368,7 @@ const Files2 = (props: Files2Props) => {
                 <DataTableReset table={table} />
               </>
             )}
-          </div>
+          </FilterBar>
           <DataTableContent caption={`${title}: ${shownDescription}`} table={table} />
           <p aria-live='polite' className='text-muted-foreground min-h-5 text-sm'>
             {message}

@@ -319,7 +319,7 @@ interface SaveBarProps {
   isDirty: boolean
   isSubmitting: boolean
   /** @default 'You have unsaved changes' */
-  message?: string
+  message?: ReactNode
   onDiscard: () => void
   /** @default 'Save changes' */
   saveLabel?: string

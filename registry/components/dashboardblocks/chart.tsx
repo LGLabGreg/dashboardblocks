@@ -162,6 +162,69 @@ function ChartHatch({ color, id }: { color: string; id: string }) {
   )
 }
 
+interface ChartPointLabelProps {
+  /** `start` writes the lines after the anchor, `end` before it. @default 'start' */
+  align?: 'start' | 'end'
+  /** The part of the labelled mark the text hangs from: its middle (a dot) or its end (a span). @default 'middle' */
+  at?: 'middle' | 'end'
+  /** Space between the anchor and the text, in px. @default 0 */
+  gap?: number
+  /** The first line in the foreground colour, the rest muted under it. */
+  lines: string[]
+  /** @default 'above' */
+  placement?: 'above' | 'below'
+  /** Recharts passes the labelled mark's box. */
+  viewBox?: { height?: number; width?: number; x?: number; y?: number }
+}
+
+/**
+ * A short label beside a point or span on a chart, such as `Cash runs out` and its month: pass it
+ * as a `ReferenceDot`'s or `ReferenceArea`'s `label`. A halo in the card's colour keeps it readable
+ * over lines.
+ */
+function ChartPointLabel({
+  align = 'start',
+  at = 'middle',
+  gap = 0,
+  lines,
+  placement = 'above',
+  viewBox,
+}: ChartPointLabelProps) {
+  if (viewBox?.x === undefined || viewBox.y === undefined) return null
+  const width = viewBox.width ?? 0
+  const x =
+    viewBox.x + (at === 'end' ? width : width / 2) + (align === 'start' ? gap : -gap)
+  const y =
+    placement === 'above'
+      ? viewBox.y - 10 - (lines.length - 1) * 16
+      : viewBox.y + (viewBox.height ?? 0) + 18
+  return (
+    <text
+      x={x}
+      y={y}
+      fontSize={12}
+      textAnchor={align}
+      paintOrder='stroke'
+      stroke='var(--color-card)'
+      strokeLinejoin='round'
+      strokeWidth={4}
+      className='tabular-nums'
+    >
+      {lines.map((line, index) => (
+        <tspan
+          key={`${index}-${line}`}
+          x={x}
+          dy={index === 0 ? 0 : 16}
+          fill={index === 0 ? 'var(--color-foreground)' : 'var(--color-muted-foreground)'}
+          fontWeight={index === 0 ? 500 : 400}
+        >
+          {line}
+        </tspan>
+      ))}
+    </text>
+  )
+}
+
 /**
  * Diagonal stripes of `color` as a CSS `background-image`, for an HTML bar or cell that is
  * estimated, projected or still filling. `ChartHatch` is the same for an SVG chart.
@@ -1137,6 +1200,7 @@ function ChartMarkerKey({
 export {
   ChartPlotProbe,
   ChartFloatingTooltip,
+  ChartPointLabel,
   ChartHatch,
   ChartHoverBar,
   ChartMarkerKey,

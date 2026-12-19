@@ -124,8 +124,9 @@ interface DataTableRowProps extends ComponentProps<'tr'> {
   highlighted?: boolean
 }
 
+// `data-open='quiet'` marks the open item with its background alone, darker than a hover.
 const OPEN_ITEM =
-  'data-open:bg-muted/50 data-open:relative data-open:before:absolute data-open:before:inset-y-0 data-open:before:start-0 data-open:before:w-0.5 data-open:before:bg-foreground'
+  'data-open:relative data-[open=quiet]:bg-muted not-data-[open=quiet]:data-open:bg-muted/50 not-data-[open=quiet]:data-open:before:absolute not-data-[open=quiet]:data-open:before:inset-y-0 not-data-[open=quiet]:data-open:before:start-0 not-data-[open=quiet]:data-open:before:w-0.5 not-data-[open=quiet]:data-open:before:bg-foreground'
 
 // A table row can't hold a positioned ::before, which the browser lays out as a cell.
 const OPEN_ROW =

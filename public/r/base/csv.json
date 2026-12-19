@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "csv",
+  "title": "CSV",
+  "description": "Rows of cells as CSV, with any cell a spreadsheet would run as a formula written as text.",
+  "files": [
+    {
+      "path": "registry/lib/dashboardblocks/csv.ts",
+      "content": "// Spreadsheets run a cell that starts with one of these as a formula, and the rows come from your customers.\nconst FORMULA_START = /^[=+\\-@\\t\\r]/\nconst PLAIN_NUMBER = /^[-+]?\\d+(\\.\\d+)?$/\n\nfunction csvCell(value: string | number) {\n  const text = String(value)\n  const safe = FORMULA_START.test(text) && !PLAIN_NUMBER.test(text) ? `'${text}` : text\n  return /[\",\\r\\n]/.test(safe) ? `\"${safe.replaceAll('\"', '\"\"')}\"` : safe\n}\n\n/** Rows of cells as CSV, with any cell a spreadsheet would run as a formula written as text. */\nfunction toCsv(rows: (string | number)[][]) {\n  return rows.map((row) => row.map(csvCell).join(',')).join('\\r\\n')\n}\n\nexport { csvCell, toCsv }\n",
+      "type": "registry:lib",
+      "target": "@lib/dashboardblocks/csv.ts"
+    }
+  ],
+  "type": "registry:lib"
+}

@@ -147,6 +147,27 @@ function StatValue({ children, className, ...props }: ComponentProps<'dd'>) {
   )
 }
 
+/** One stat in a block's own row of headline numbers: its label, its value and a line under it. */
+function StatWithDetail({
+  children,
+  className,
+  detail,
+  label,
+}: {
+  children: ReactNode
+  className?: string
+  detail?: ReactNode
+  label: ReactNode
+}) {
+  return (
+    <div data-slot='stat' className={cn('flex min-w-0 flex-col gap-1', className)}>
+      <StatLabel className='flex items-center gap-1.5'>{label}</StatLabel>
+      <StatValue className='text-xl @xs:text-2xl'>{children}</StatValue>
+      <dd className='min-h-5 text-xs'>{detail}</dd>
+    </div>
+  )
+}
+
 interface StatChangeProps {
   className?: string
   /** Follows the previous value in the sentence, such as `last month`. */
@@ -298,6 +319,7 @@ export {
   StatLabel,
   StatSparkline,
   StatValue,
+  StatWithDetail,
   formatStatValue,
   getStatColumns,
   getStatPlaceholders,

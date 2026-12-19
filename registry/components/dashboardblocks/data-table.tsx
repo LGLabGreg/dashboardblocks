@@ -4,6 +4,7 @@ import {
   BlockStateText,
   useBlockState,
 } from '@/registry/components/dashboardblocks/block-state'
+import { useFilterControlSize } from '@/registry/components/dashboardblocks/filter-bar'
 import {
   DataTable,
   DataTableBody,
@@ -466,6 +467,7 @@ function DataTableFacetFilter<TData extends RowData>({
 }: DataTableFacetFilterProps<TData>) {
   'use no memo'
   const unavailable = useDataTableUnavailable()
+  const size = useFilterControlSize()
   const column = table.getColumn(columnId)
   if (!column) return null
   const label = title ?? getColumnLabel(column)
@@ -491,7 +493,7 @@ function DataTableFacetFilter<TData extends RowData>({
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={unavailable}
-        render={<Button variant='outline' size='sm' className={className} />}
+        render={<Button variant='outline' size={size} className={className} />}
       >
         <IconPlaceholder
           lucide='CirclePlusIcon'
@@ -544,11 +546,12 @@ function DataTableReset<TData extends RowData>({
   table,
 }: DataTableResetProps<TData>) {
   'use no memo'
+  const size = useFilterControlSize()
   if (!getIsFiltered(table)) return null
   return (
     <Button
       variant='ghost'
-      size='sm'
+      size={size}
       className={className}
       onClick={(event) => {
         focusTableNear(event.currentTarget)
@@ -581,12 +584,13 @@ function DataTableViewOptions<TData extends RowData>({
   const columns = table
     .getAllLeafColumns()
     .filter((column) => column.accessorFn !== undefined && column.getCanHide())
+  const size = useFilterControlSize()
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={unavailable}
-        render={<Button variant='outline' size='sm' className={className} />}
+        render={<Button variant='outline' size={size} className={className} />}
       >
         <IconPlaceholder
           lucide='Columns3Icon'

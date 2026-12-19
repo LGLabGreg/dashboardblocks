@@ -409,6 +409,24 @@
       ]
     },
     {
+      "name": "filter-bar",
+      "type": "registry:component",
+      "title": "Filter Bar",
+      "description": "A row for a search field and the filter buttons beside it, which take the field’s height.",
+      "registryDependencies": [
+        "@dashboardblocks/filter-bar"
+      ]
+    },
+    {
+      "name": "chip-input",
+      "type": "registry:component",
+      "title": "Chip Input",
+      "description": "Values as removable chips in a box that takes the next one on Enter or a comma, such as tags or an option’s values.",
+      "registryDependencies": [
+        "@dashboardblocks/chip-input"
+      ]
+    },
+    {
       "name": "tag",
       "type": "registry:component",
       "title": "Tag",
@@ -631,6 +649,15 @@
       "description": "What a block says to screen readers about a result: a polite status region that keeps the last three messages, each read once.",
       "registryDependencies": [
         "@dashboardblocks/announcements"
+      ]
+    },
+    {
+      "name": "csv",
+      "type": "registry:lib",
+      "title": "CSV",
+      "description": "Rows of cells as CSV, with any cell a spreadsheet would run as a formula written as text.",
+      "registryDependencies": [
+        "@dashboardblocks/csv"
       ]
     },
     {

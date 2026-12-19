@@ -107,8 +107,14 @@ function KPIValue({ animated = false, className, format, from, value }: KPIValue
         <BlockStateText state={state} variant='short' />
       ) : animated ? (
         <>
-          <span aria-hidden>
-            <AnimatedNumber value={value} from={from} formatter={formatter} />
+          <span aria-hidden className='inline-grid'>
+            <span className='invisible col-start-1 row-start-1'>{formatter(value)}</span>
+            <AnimatedNumber
+              className='col-start-1 row-start-1'
+              value={value}
+              from={from}
+              formatter={formatter}
+            />
           </span>
           <span className='sr-only'>{formatter(value)}</span>
         </>

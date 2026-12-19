@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "filter-bar",
+  "title": "Filter Bar",
+  "description": "A row for a search field and the filter buttons beside it, which take the field’s height.",
+  "files": [
+    {
+      "path": "registry/components/dashboardblocks/filter-bar.tsx",
+      "content": "'use client'\n\nimport { createContext, useContext } from 'react'\nimport type { ComponentProps } from 'react'\n\nimport { cn } from '@/lib/utils'\n\ntype FilterControlSize = 'default' | 'sm'\n\nconst FilterControlSizeContext = createContext<FilterControlSize>('sm')\n\n/** The size a filter button takes: `default` inside a `FilterBar`, to match its search field, `sm` anywhere else. */\nfunction useFilterControlSize() {\n  return useContext(FilterControlSizeContext)\n}\n\nfunction FilterBar({ className, ...props }: ComponentProps<'div'>) {\n  return (\n    <FilterControlSizeContext.Provider value='default'>\n      <div\n        data-slot='filter-bar'\n        className={cn('flex flex-wrap items-center gap-2', className)}\n        {...props}\n      />\n    </FilterControlSizeContext.Provider>\n  )\n}\n\nexport { FilterBar, useFilterControlSize }\nexport type { FilterControlSize }\n",
+      "type": "registry:component",
+      "target": "@components/dashboardblocks/filter-bar.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

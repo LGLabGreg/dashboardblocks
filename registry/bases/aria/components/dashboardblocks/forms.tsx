@@ -1,5 +1,5 @@
 // Override of registry/components/dashboardblocks/forms.tsx for React Aria
-// source-hash: 97b0b8b6f2c8
+// source-hash: d76fe3b71d50
 
 'use client'
 
@@ -321,7 +321,7 @@ interface SaveBarProps {
   isDirty: boolean
   isSubmitting: boolean
   /** @default 'You have unsaved changes' */
-  message?: string
+  message?: ReactNode
   onDiscard: () => void
   /** @default 'Save changes' */
   saveLabel?: string

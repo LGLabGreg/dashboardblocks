@@ -20,11 +20,13 @@ import {
   useDataTable,
 } from '@/registry/components/dashboardblocks/data-table'
 import { Details } from '@/registry/components/dashboardblocks/details'
+import { FilterBar } from '@/registry/components/dashboardblocks/filter-bar'
 import {
   StatusLabel,
   type StatusTone,
 } from '@/registry/components/dashboardblocks/status-label'
 import { IconPlaceholder } from '@/registry/icons/icon-placeholder'
+import { toCsv } from '@/registry/lib/dashboardblocks/csv'
 import { formatCurrency, formatDate } from '@/registry/lib/dashboardblocks/format'
 
 import { Button } from '@/components/ui/button'
@@ -154,19 +156,11 @@ const CSV_COLUMNS: (keyof CustomerRow)[] = [
   'signedUp',
 ]
 
-// Spreadsheets run a cell that starts with one of these as a formula, and names and emails come from your customers.
-const FORMULA_START = /^[=+\-@\t\r]/
-
-const csvCell = (value: string | number) => {
-  const text =
-    typeof value === 'string' && FORMULA_START.test(value) ? `'${value}` : String(value)
-  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
-}
-
 const downloadCsv = (rows: CustomerRow[]) => {
-  const csv = [CSV_COLUMNS, ...rows.map((row) => CSV_COLUMNS.map((key) => row[key]))]
-    .map((line) => line.map(csvCell).join(','))
-    .join('\n')
+  const csv = toCsv([
+    CSV_COLUMNS,
+    ...rows.map((row) => CSV_COLUMNS.map((key) => row[key])),
+  ])
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
   const link = document.createElement('a')
   link.href = url
@@ -270,7 +264,7 @@ const DataTable6 = (props: DataTable6Props) => {
             <p className='text-muted-foreground text-sm'>{description}</p>
           </BlockReady>
         </header>
-        <div className='flex min-h-9 flex-wrap items-center gap-2'>
+        <FilterBar className='min-h-9'>
           {selected.length > 0 ? (
             <DataTableSelectionBar className='w-full' table={table}>
               <Button variant='outline' size='sm' onClick={() => onExport(selected)}>
@@ -313,7 +307,7 @@ const DataTable6 = (props: DataTable6Props) => {
               </div>
             </>
           )}
-        </div>
+        </FilterBar>
         <DataTableContent
           caption={`${title}: ${description}`}
           loadingRows={pageSize}

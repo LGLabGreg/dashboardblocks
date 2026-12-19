@@ -250,6 +250,7 @@ export const components: Registry['items'] = [
     dependencies: ['@tanstack/react-table@^9.2.4'],
     registryDependencies: [
       registryUrl('block-state'),
+      registryUrl('filter-bar'),
       'button',
       'checkbox',
       'dropdown-menu',
@@ -755,6 +756,32 @@ export const components: Registry['items'] = [
     ],
   },
   {
+    name: 'filter-bar',
+    type: 'registry:component',
+    title: 'Filter Bar',
+    description:
+      'A row for a search field and the filter buttons beside it, which take the field’s height.',
+    files: [
+      {
+        path: 'registry/components/dashboardblocks/filter-bar.tsx',
+        type: 'registry:component',
+      },
+    ],
+  },
+  {
+    name: 'chip-input',
+    type: 'registry:component',
+    title: 'Chip Input',
+    description:
+      'Values as removable chips in a box that takes the next one on Enter or a comma, such as tags or an option’s values.',
+    files: [
+      {
+        path: 'registry/components/dashboardblocks/chip-input.tsx',
+        type: 'registry:component',
+      },
+    ],
+  },
+  {
     name: 'tag',
     type: 'registry:component',
     title: 'Tag',
@@ -1114,6 +1141,19 @@ export const components: Registry['items'] = [
       {
         path: 'registry/components/dashboardblocks/announcements.tsx',
         type: 'registry:component',
+      },
+    ],
+  },
+  {
+    name: 'csv',
+    type: 'registry:lib',
+    title: 'CSV',
+    description:
+      'Rows of cells as CSV, with any cell a spreadsheet would run as a formula written as text.',
+    files: [
+      {
+        path: 'registry/lib/dashboardblocks/csv.ts',
+        type: 'registry:lib',
       },
     ],
   },

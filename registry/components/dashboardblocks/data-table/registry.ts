@@ -117,8 +117,10 @@ export const examples: Registry['items'] = [
     name: 'data-table-06',
     type: 'registry:component',
     registryDependencies: [
+      registryUrl('filter-bar'),
       'button',
       registryUrl('block-state'),
+      registryUrl('csv'),
       registryUrl('data-table'),
       registryUrl('details'),
       registryUrl('format'),

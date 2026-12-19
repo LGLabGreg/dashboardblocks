@@ -24,6 +24,7 @@ export const examples: Registry['items'] = [
     name: 'files-02',
     type: 'registry:component',
     registryDependencies: [
+      registryUrl('filter-bar'),
       'button',
       registryUrl('activity-feed'),
       registryUrl('block-state'),

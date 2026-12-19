@@ -1,5 +1,11 @@
 # dashboardblocks
 
+## 1.29.1
+
+### Patch Changes
+
+- a4d4533: `kpi`: a value that counts up keeps the width of its final value, so what sits beside it doesn't move. `chart-panel`: a chart's loading and empty placeholder takes the figure's minimum height.
+
 ## 1.29.0
 
 ### Minor Changes

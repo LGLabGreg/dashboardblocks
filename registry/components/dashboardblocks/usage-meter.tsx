@@ -235,21 +235,24 @@ function UsageBar({
         )}
       </div>
       {pastLimit && <UsageTick at={at(limit)} />}
-      {mark !== undefined && <UsageTick at={at(Math.min(mark, scale))} />}
+      {mark !== undefined && <UsageTick at={at(Math.min(mark, scale))} mark />}
     </div>
   )
 }
 
-function UsageTick({ at }: { at: string }) {
+function UsageTick({ at, mark = false }: { at: string; mark?: boolean }) {
   return (
     <span
-      className='bg-foreground ring-background absolute top-1/2 h-[calc(100%+8px)] w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2'
+      className={cn(
+        'ring-background absolute top-1/2 h-[calc(100%+8px)] w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2',
+        mark ? 'bg-muted-foreground' : 'bg-foreground',
+      )}
       style={{ left: at }}
     />
   )
 }
 
-type UsageKeyShape = 'used' | 'projected' | 'over' | 'limit'
+type UsageKeyShape = 'used' | 'projected' | 'over' | 'limit' | 'mark'
 
 function UsageKey({
   className,
@@ -260,12 +263,13 @@ function UsageKey({
   color?: string
   shape: UsageKeyShape
 }) {
-  if (shape === 'limit') {
+  if (shape === 'limit' || shape === 'mark') {
     return (
       <span
         aria-hidden
         className={cn(
-          'bg-foreground inline-block h-3 w-0.5 shrink-0 rounded-full',
+          'inline-block h-3 w-0.5 shrink-0 rounded-full',
+          shape === 'mark' ? 'bg-muted-foreground' : 'bg-foreground',
           className,
         )}
       />

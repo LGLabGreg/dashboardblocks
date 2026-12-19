@@ -1,5 +1,5 @@
 // Override of registry/components/dashboardblocks/data-table.tsx for React Aria
-// source-hash: 70fd7c56fc0c
+// source-hash: 39c1556e334d
 
 'use client'
 
@@ -7,6 +7,7 @@ import {
   BlockStateText,
   useBlockState,
 } from '@/registry/components/dashboardblocks/block-state'
+import { useFilterControlSize } from '@/registry/components/dashboardblocks/filter-bar'
 import {
   DataTable,
   DataTableBody,
@@ -466,6 +467,7 @@ function DataTableFacetFilter<TData extends RowData>({
 }: DataTableFacetFilterProps<TData>) {
   'use no memo'
   const unavailable = useDataTableUnavailable()
+  const size = useFilterControlSize()
   const column = table.getColumn(columnId)
   if (!column) return null
   const label = title ?? getColumnLabel(column)
@@ -482,7 +484,12 @@ function DataTableFacetFilter<TData extends RowData>({
 
   return (
     <DropdownMenuTrigger>
-      <Button variant='outline' size='sm' className={className} isDisabled={unavailable}>
+      <Button
+        variant='outline'
+        size={size}
+        className={className}
+        isDisabled={unavailable}
+      >
         <IconPlaceholder
           lucide='CirclePlusIcon'
           tabler='IconCirclePlus'
@@ -538,11 +545,12 @@ function DataTableReset<TData extends RowData>({
   table,
 }: DataTableResetProps<TData>) {
   'use no memo'
+  const size = useFilterControlSize()
   if (!getIsFiltered(table)) return null
   return (
     <Button
       variant='ghost'
-      size='sm'
+      size={size}
       className={className}
       onClick={(event) => {
         focusTableNear(event.currentTarget)
@@ -575,10 +583,16 @@ function DataTableViewOptions<TData extends RowData>({
   const columns = table
     .getAllLeafColumns()
     .filter((column) => column.accessorFn !== undefined && column.getCanHide())
+  const size = useFilterControlSize()
 
   return (
     <DropdownMenuTrigger>
-      <Button variant='outline' size='sm' className={className} isDisabled={unavailable}>
+      <Button
+        variant='outline'
+        size={size}
+        className={className}
+        isDisabled={unavailable}
+      >
         <IconPlaceholder
           lucide='Columns3Icon'
           tabler='IconColumns'
