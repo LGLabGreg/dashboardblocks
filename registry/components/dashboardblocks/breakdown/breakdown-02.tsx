@@ -52,7 +52,7 @@ const exampleProps: Breakdown2Props = {
     { color: 'var(--color-chart-3)', key: 'desktop', label: 'Desktop' },
     { color: 'var(--color-chart-4)', key: 'tablet', label: 'Tablet' },
   ],
-  description: 'Sessions by device in each region over the last 30 days.',
+  description: 'Sessions, last 30 days.',
   groups: [
     { label: 'Asia Pacific', values: { desktop: 9_120, mobile: 21_480, tablet: 1_940 } },
     { label: 'Latin America', values: { desktop: 4_310, mobile: 8_760, tablet: 820 } },

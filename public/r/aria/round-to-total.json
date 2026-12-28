@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "round-to-total",
+  "title": "Round To Total",
+  "description": "Rounds a list of values to whole numbers that still add up to a total, such as shares that make 100%.",
+  "files": [
+    {
+      "path": "registry/lib/dashboardblocks/round-to-total.ts",
+      "content": "/** Rounds each value to a whole number so that they add up to `total`, none over its cap in `caps`. */\nfunction roundToTotal(values: number[], total: number, caps?: number[]) {\n  const rounded = values.map(Math.floor)\n  let left = total - rounded.reduce((sum, value) => sum + value, 0)\n  const order = values\n    .map((value, index) => ({ index, remainder: value - Math.floor(value) }))\n    .sort((a, b) => b.remainder - a.remainder)\n  while (left > 0) {\n    const open = order.filter(({ index }) => rounded[index] < (caps?.[index] ?? Infinity))\n    if (open.length === 0) break\n    for (const { index } of open.slice(0, left)) rounded[index] += 1\n    left -= Math.min(left, open.length)\n  }\n  return rounded\n}\n\nexport { roundToTotal }\n",
+      "type": "registry:lib",
+      "target": "@lib/dashboardblocks/round-to-total.ts"
+    }
+  ],
+  "type": "registry:lib"
+}

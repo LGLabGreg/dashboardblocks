@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -10,7 +9,6 @@ import {
 import {
   Dumbbell,
   DumbbellLegend,
-  getDelta,
 } from '@/registry/components/dashboardblocks/comparison'
 import { KPIChange } from '@/registry/components/dashboardblocks/kpi'
 import { formatNumber } from '@/registry/lib/dashboardblocks/format'
@@ -58,6 +56,7 @@ const Comparison4 = (props: Comparison4Props) => {
   const {
     afterLabel,
     beforeLabel,
+    description,
     formatter = (value) => formatNumber(value),
     goodDirection = 'up',
     rows = [],
@@ -69,23 +68,10 @@ const Comparison4 = (props: Comparison4Props) => {
   const max = Math.max(...rows.flatMap((row) => [row.before, row.after]), 0) * 1.1
   const isGood = (row: BeforeAfterRow) =>
     goodDirection === 'down' ? row.after < row.before : row.after > row.before
-  const improved = rows.filter(isGood)
-  const best = improved.reduce<BeforeAfterRow | undefined>(
-    (top, row) =>
-      !top ||
-      Math.abs(getDelta(row.after, row.before).percent) >
-        Math.abs(getDelta(top.after, top.before).percent)
-        ? row
-        : top,
-    undefined,
-  )
-  const {
-    description = `${improved.length} of ${rows.length} improved${
-      best
-        ? `, ${best.label} the most, from ${formatter(best.before)} to ${formatter(best.after)}`
-        : ''
-    }.`,
-  } = props
+
+  const caption =
+    description ??
+    (unitLabel && `${unitLabel.charAt(0).toUpperCase()}${unitLabel.slice(1)}.`)
 
   return (
     <Card>
@@ -97,11 +83,7 @@ const Comparison4 = (props: Comparison4Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <p className='text-muted-foreground text-sm'>
-                {unitLabel &&
-                  `${unitLabel.charAt(0).toUpperCase()}${unitLabel.slice(1)}. `}
-                <BlockReady>{description}</BlockReady>
-              </p>
+              {caption && <p className='text-muted-foreground text-sm'>{caption}</p>}
             </header>
             <div className='flex flex-col border-t pt-3'>
               <DumbbellLegend afterLabel={afterLabel} beforeLabel={beforeLabel} />

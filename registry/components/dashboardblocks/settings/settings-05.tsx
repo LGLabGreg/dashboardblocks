@@ -5,7 +5,6 @@ import {
   useAnnouncements,
 } from '@/registry/components/dashboardblocks/announcements'
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -29,11 +28,7 @@ import {
 import { ButtonLink } from '@/registry/components/dashboardblocks/tooltip-link'
 import { IconPlaceholder } from '@/registry/icons/icon-placeholder'
 import { attempt } from '@/registry/lib/dashboardblocks/attempt'
-import {
-  formatList,
-  formatPercent,
-  formatRelativeTime,
-} from '@/registry/lib/dashboardblocks/format'
+import { formatPercent, formatRelativeTime } from '@/registry/lib/dashboardblocks/format'
 import { startTransition, useOptimistic, useState } from 'react'
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, YAxis } from 'recharts'
 
@@ -70,7 +65,6 @@ interface WebhookEndpoint {
 type Settings5Result = { message: string; status: 'error' } | { status: 'success' } | void
 
 interface Settings5Props extends BlockStateProps {
-  /** @default a sentence counting the endpoints and any failing ones */
   description?: string
   /** Leave out, or pass none, to show the empty state. */
   endpoints?: WebhookEndpoint[]
@@ -235,6 +229,7 @@ const NO_IDS: ReadonlySet<string> = new Set()
 const Settings5 = (props: Settings5Props) => {
   const {
     addHref,
+    description,
     endpoints: given = NO_ENDPOINTS,
     errorMessage,
     now,
@@ -259,19 +254,6 @@ const Settings5 = (props: Settings5Props) => {
     NO_IDS,
     (current: ReadonlySet<string>, id: string) => new Set(current).add(id),
   )
-  const failing = endpoints.filter(
-    (endpoint) => getEndpointStatus(endpoint) === 'error',
-  ).length
-  const paused = endpoints.filter((endpoint) => !endpoint.enabled).length
-  const extra = [
-    failing > 0 && `${failing} ${failing === 1 ? 'is' : 'are'} failing`,
-    paused > 0 && `${paused} ${paused === 1 ? 'is' : 'are'} paused`,
-  ].filter((part): part is string => typeof part === 'string')
-  const description =
-    props.description ??
-    (endpoints.length === 0
-      ? 'Endpoints get a JSON POST when their events happen.'
-      : `${endpoints.length === 1 ? '1 endpoint gets a JSON POST when its events happen' : `${endpoints.length} endpoints get a JSON POST when their events happen`}${extra.length > 0 ? `, and ${formatList(extra)}` : ''}.`)
 
   function changeEnabled(endpoint: WebhookEndpoint, enabled: boolean) {
     setRefused((current) => {
@@ -313,9 +295,9 @@ const Settings5 = (props: Settings5Props) => {
         <header className='flex items-start justify-between gap-3'>
           <div className='flex min-w-0 flex-col gap-0.5'>
             <h2 className='font-semibold tracking-tight'>{title}</h2>
-            <BlockReady className='text-sm'>
+            {description && (
               <p className='text-muted-foreground text-sm'>{description}</p>
-            </BlockReady>
+            )}
           </div>
           {addHref && blockStatus === undefined ? (
             <ButtonLink href={addHref} className='shrink-0'>
@@ -395,6 +377,7 @@ const Settings5 = (props: Settings5Props) => {
                       </div>
                       <p className='text-muted-foreground text-xs'>
                         <ConnectionStatusLabel
+                          variant='row'
                           status={status}
                           label={statusLabel[status]}
                           className='me-1.5 align-middle'

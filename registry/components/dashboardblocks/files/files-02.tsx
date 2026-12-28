@@ -2,7 +2,6 @@
 
 import { ActivityTime } from '@/registry/components/dashboardblocks/activity-feed'
 import {
-  BlockReady,
   BlockStateProvider,
   type BlockStateProps,
   getBlockState,
@@ -112,13 +111,6 @@ async function deleteFiles() {
 const noFiles: DriveFile[] = []
 
 const plural = (count: number) => `${count} ${count === 1 ? 'file' : 'files'}`
-
-function summarize(rows: DriveFile[]) {
-  if (rows.length === 0) return 'No files yet.'
-  const owners = new Set(rows.map((row) => row.owner)).size
-  const total = rows.reduce((sum, row) => sum + row.size, 0)
-  return `${plural(rows.length)} from ${owners} ${owners === 1 ? 'person' : 'people'}, ${formatFileSize(total)} in all, newest first.`
-}
 
 const KIND_OPTIONS: DataTableFacetOption[] = (
   [
@@ -331,7 +323,6 @@ const Files2 = (props: Files2Props) => {
     initialState: { sorting: [{ desc: true, id: 'modified' }] },
   })
   const selected = table.getSelectedRowModel().rows.map((row) => row.original)
-  const shownDescription = description ?? summarize(rows)
 
   return (
     <BlockStateProvider errorMessage={errorMessage} state={getBlockState(status, files)}>
@@ -339,9 +330,9 @@ const Files2 = (props: Files2Props) => {
         <section className='@container/data-table flex flex-col gap-3'>
           <header className='flex flex-col gap-0.5'>
             <h2 className='font-semibold tracking-tight'>{title}</h2>
-            <BlockReady className='text-sm'>
-              <p className='text-muted-foreground text-sm'>{shownDescription}</p>
-            </BlockReady>
+            {description && (
+              <p className='text-muted-foreground text-sm'>{description}</p>
+            )}
           </header>
           <FilterBar className='min-h-9'>
             {selected.length > 0 ? (
@@ -369,7 +360,10 @@ const Files2 = (props: Files2Props) => {
               </>
             )}
           </FilterBar>
-          <DataTableContent caption={`${title}: ${shownDescription}`} table={table} />
+          <DataTableContent
+            caption={description ? `${title}: ${description}` : title}
+            table={table}
+          />
           <p aria-live='polite' className='text-muted-foreground min-h-5 text-sm'>
             {message}
           </p>

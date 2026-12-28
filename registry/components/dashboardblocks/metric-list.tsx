@@ -5,6 +5,7 @@ import { KPIChange, getKPIChange } from '@/registry/components/dashboardblocks/k
 import {
   StatusLabel,
   type StatusTone,
+  type StatusLabelProps,
 } from '@/registry/components/dashboardblocks/status-label'
 import { useReveal } from '@/registry/hooks/use-reveal'
 import {
@@ -264,13 +265,15 @@ const targetStatusConfig: Record<TargetStatus, { label: string; tone: StatusTone
 function TargetStatusLabel({
   className,
   status,
+  variant,
 }: {
   className?: string
   status: TargetStatus
+  variant?: StatusLabelProps['variant']
 }) {
   const config = targetStatusConfig[status]
   return (
-    <StatusLabel className={className} tone={config.tone}>
+    <StatusLabel variant={variant} className={className} tone={config.tone}>
       {config.label}
     </StatusLabel>
   )

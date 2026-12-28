@@ -2,7 +2,6 @@
 
 import { ActivityTime } from '@/registry/components/dashboardblocks/activity-feed'
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -101,12 +100,6 @@ const exampleProps: Security2Props = {
   title: 'Audit log',
 }
 
-const summarize = (events: AuditEvent[]) => {
-  const critical = events.filter((event) => event.severity === 'critical').length
-  const changes = `${events.length} ${events.length === 1 ? 'change' : 'changes'} to access, keys and settings`
-  return critical > 0 ? `${changes}, ${critical} of them critical.` : `${changes}.`
-}
-
 const Security2 = (props: Security2Props) => {
   const { description, events = [], now, errorMessage, status, timeZone, title } = props
   const [importantOnly, setImportantOnly] = useState(false)
@@ -121,12 +114,8 @@ const Security2 = (props: Security2Props) => {
         <header className='flex flex-wrap items-start justify-between gap-3'>
           <div className='flex flex-col gap-0.5'>
             <h2 className='font-semibold tracking-tight'>{title}</h2>
-            {description ? (
+            {description && (
               <p className='text-muted-foreground text-sm'>{description}</p>
-            ) : (
-              <BlockReady className='text-sm'>
-                <p className='text-muted-foreground text-sm'>{summarize(events)}</p>
-              </BlockReady>
             )}
           </div>
           <Button

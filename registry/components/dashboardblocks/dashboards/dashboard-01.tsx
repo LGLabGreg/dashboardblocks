@@ -201,14 +201,10 @@ function buildStoreData({ compare, preset, region }: Query, today: Date) {
     label: CHANNELS[index].label,
     value,
   }))
-  const search = channels
-    .filter((channel) => channel.label.endsWith('search'))
-    .reduce((sum, channel) => sum + channel.value, 0)
 
   return {
     bestDay: `${hourly ? 'Busiest hour' : 'Best day'} was ${label(best)}, at ${currency(current[best].revenue)}.`,
     channels,
-    channelSummary: `Search brings in ${formatPercent(search / now.revenue, { maximumFractionDigits: 0 })} of revenue.`,
     chart: current.map((point, index) => ({
       current: Math.round(point.revenue),
       label: label(index),
@@ -320,7 +316,7 @@ const Dashboard1 = (props: Dashboard1Props) => {
             </div>
           </div>
           <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
-            <p className='text-muted-foreground min-w-0 leading-relaxed'>
+            <div className='text-muted-foreground min-w-0 leading-relaxed'>
               Showing{' '}
               <DateRangePicker
                 onValueChange={(preset) => update({ preset })}
@@ -334,7 +330,7 @@ const Dashboard1 = (props: Dashboard1Props) => {
                   `, compared with ${formatDateRange(getPreviousRange(range))}`}
                 .
               </span>
-            </p>
+            </div>
             <div className='flex flex-wrap items-center gap-2'>
               {query.region && (
                 <FilterChip
@@ -372,11 +368,7 @@ const Dashboard1 = (props: Dashboard1Props) => {
               errorMessage={errorMessage}
               status={status}
               comparison={data.previousLabel}
-              description={
-                displayedQuery.compare
-                  ? undefined
-                  : 'Sessions, orders, order value and conversion, by day.'
-              }
+              description={null}
               metrics={empty ? [] : data.stats}
               title='Shoppers and orders'
             />
@@ -399,7 +391,6 @@ const Dashboard1 = (props: Dashboard1Props) => {
             errorMessage={errorMessage}
             status={status}
             current={empty ? undefined : data.month.current}
-            description='Projected at the daily run-rate.'
             elapsed={data.month.elapsed}
             formatter={currency}
             target={data.month.target}
@@ -421,7 +412,6 @@ const Dashboard1 = (props: Dashboard1Props) => {
           <Funnel1
             errorMessage={errorMessage}
             status={status}
-            description='Most shoppers leave before adding to cart.'
             stages={empty ? [] : data.funnel}
             title='Checkout funnel'
           />
@@ -436,7 +426,6 @@ const Dashboard1 = (props: Dashboard1Props) => {
           <Breakdown1
             errorMessage={errorMessage}
             status={status}
-            description={status || empty ? '' : data.channelSummary}
             formatter={currency}
             segments={empty ? [] : data.channels}
             title='Revenue by channel'

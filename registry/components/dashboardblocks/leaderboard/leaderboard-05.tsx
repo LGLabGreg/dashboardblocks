@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -17,7 +16,7 @@ import {
   LeaderboardValue,
 } from '@/registry/components/dashboardblocks/leaderboard'
 import { IconPlaceholder } from '@/registry/icons/icon-placeholder'
-import { formatNumber, formatPercent } from '@/registry/lib/dashboardblocks/format'
+import { formatNumber } from '@/registry/lib/dashboardblocks/format'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -35,7 +34,6 @@ interface CountryStat {
 interface Leaderboard5Props extends BlockStateProps {
   /** Leave out, or pass none, to show the empty state. */
   countries?: CountryStat[]
-  /** Defaults to a sentence about the leading country and the top three. */
   description?: string
   initialCount?: number
   title: string
@@ -54,18 +52,6 @@ const exampleProps: Leaderboard5Props = {
   ],
   initialCount: 5,
   title: 'Top countries',
-}
-
-function summarize(ranked: CountryStat[]) {
-  const total = ranked.reduce((sum, country) => sum + country.visitors, 0)
-  const [first] = ranked
-  if (!first || total === 0) return 'No visitors yet.'
-  const share = (visitors: number) =>
-    formatPercent(visitors / total, { maximumFractionDigits: 0 })
-  const lead = `${first.name} sent ${share(first.visitors)} of ${formatNumber(total)} visitors`
-  if (ranked.length <= 3) return `${lead}.`
-  const top = ranked.slice(0, 3).reduce((sum, country) => sum + country.visitors, 0)
-  return `${lead}, and the top 3 countries ${share(top)}.`
 }
 
 const pressScale =
@@ -116,19 +102,24 @@ function IconSwap({
 }
 
 const Leaderboard5 = (props: Leaderboard5Props) => {
-  const { countries = [], initialCount = 5, errorMessage, status, title } = props
+  const {
+    description,
+    countries = [],
+    initialCount = 5,
+    errorMessage,
+    status,
+    title,
+  } = props
   const state = getBlockState(status, countries)
   const [ascending, setAscending] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [skipBarAnimation, setSkipBarAnimation] = useState(false)
 
   const ranked = [...countries].sort((a, b) => b.visitors - a.visitors)
-  const total = ranked.reduce((sum, country) => sum + country.visitors, 0) || 1
   const max = ranked[0]?.visitors || 1
   const ordered = ascending ? [...ranked].reverse() : ranked
   const visible = expanded ? ordered : ordered.slice(0, initialCount)
   const canExpand = !state && countries.length > initialCount
-  const { description = summarize(ranked) } = props
 
   return (
     <Card>
@@ -138,9 +129,9 @@ const Leaderboard5 = (props: Leaderboard5Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <BlockReady className='text-sm'>
+                {description && (
                   <p className='text-muted-foreground text-sm'>{description}</p>
-                </BlockReady>
+                )}
               </div>
               <Button
                 variant='ghost'
@@ -183,7 +174,6 @@ const Leaderboard5 = (props: Leaderboard5Props) => {
               {!state && (
                 <Leaderboard>
                   {visible.map((country, index) => {
-                    const share = country.visitors / total
                     return (
                       <LeaderboardItem key={country.code}>
                         <LeaderboardBar
@@ -201,12 +191,6 @@ const Leaderboard5 = (props: Leaderboard5Props) => {
                         <LeaderboardLabel className='truncate'>
                           {country.name}
                         </LeaderboardLabel>
-                        <span className='shrink-0 text-xs text-muted-foreground tabular-nums'>
-                          {formatPercent(share, {
-                            maximumFractionDigits: 1,
-                            minimumFractionDigits: 1,
-                          })}
-                        </span>
                         <LeaderboardValue className='w-14'>
                           {formatNumber(country.visitors)}
                         </LeaderboardValue>

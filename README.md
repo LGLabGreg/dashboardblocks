@@ -21,7 +21,17 @@ Or install a full dashboard:
 npx shadcn@latest add @dashboardblocks/dashboard-01
 ```
 
-`@dashboardblocks` is listed in the [shadcn registry directory](https://ui.shadcn.com/docs/directory), so there's nothing to set up. The CLI picks the build for your component library (Base UI, Radix UI or React Aria), and blocks work with every shadcn/create style and icon library. See [Compatibility](https://www.dashboardblocks.com/docs/compatibility).
+`@dashboardblocks` is listed in the [shadcn registry directory](https://ui.shadcn.com/docs/directory), so there's nothing to set up. The CLI picks the build for your component library (Base UI, Radix UI, or UI SDK, in beta), and blocks work with every shadcn/create style and icon library. See [Compatibility](https://www.dashboardblocks.com/docs/compatibility).
+
+## AI agents
+
+Connect your coding agent to the MCP server, so it finds and installs blocks itself:
+
+```bash
+claude mcp add --transport http dashboardblocks https://www.dashboardblocks.com/mcp
+```
+
+That's for Claude Code. For Cursor, VS Code and Codex, and prompts to start from, see [AI agents](https://www.dashboardblocks.com/docs/mcp).
 
 ## Documentation
 

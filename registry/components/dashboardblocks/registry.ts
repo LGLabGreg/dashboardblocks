@@ -109,7 +109,8 @@ export const components: Registry['items'] = [
     type: 'registry:component',
     title: 'Chart',
     description: 'Chart components.',
-    dependencies: ['recharts'],
+    // react-is is recharts' peer: npm leaves it out in a TanStack Start project, whose .npmrc says legacy-peer-deps.
+    dependencies: ['react-is', 'recharts'],
     registryDependencies: [registryUrl('block-state'), registryUrl('format')],
     files: [
       {
@@ -492,6 +493,7 @@ export const components: Registry['items'] = [
     description:
       'Primitives for gauges and scores: a semicircle or three-quarter arc gauge built as a meter, with labelled bands, a target tick or zone and an animated fill, or a needle for a live reading with a band of recent values, labelled ticks such as a peak and an average, and a grey look while the reading is out of date; band labels as coloured words, plus band, weighted score and NPS helpers.',
     registryDependencies: [
+      registryUrl('circle'),
       registryUrl('format'),
       registryUrl('status-label'),
       registryUrl('use-reveal'),
@@ -706,7 +708,7 @@ export const components: Registry['items'] = [
     type: 'registry:component',
     title: 'Link',
     description:
-      "A link provider that makes every primitive render your router's link, for client-side navigation, with plain anchors as the default.",
+      "A link provider that makes every primitive render your router's link, for client-side navigation, with plain anchors as the default, and puts a base path before app paths.",
     files: [
       {
         path: 'registry/components/dashboardblocks/link.tsx',
@@ -1166,6 +1168,32 @@ export const components: Registry['items'] = [
     files: [
       {
         path: 'registry/lib/dashboardblocks/attempt.ts',
+        type: 'registry:lib',
+      },
+    ],
+  },
+  {
+    name: 'circle',
+    type: 'registry:lib',
+    title: 'Circle',
+    description:
+      'Geometry for round charts: a point on a circle, an arc between two angles, and the angle a pointer is at, in degrees clockwise from the top.',
+    files: [
+      {
+        path: 'registry/lib/dashboardblocks/circle.ts',
+        type: 'registry:lib',
+      },
+    ],
+  },
+  {
+    name: 'round-to-total',
+    type: 'registry:lib',
+    title: 'Round To Total',
+    description:
+      'Rounds a list of values to whole numbers that still add up to a total, such as shares that make 100%.',
+    files: [
+      {
+        path: 'registry/lib/dashboardblocks/round-to-total.ts',
         type: 'registry:lib',
       },
     ],

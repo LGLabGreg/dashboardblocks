@@ -18,7 +18,7 @@ interface Files1Props {
   /** File types the picker offers, as in an input's `accept`. */
   accept: string
   acceptHint: string
-  description: string
+  description?: string
   initialUploads?: FileUpload[]
   maxFiles: number
   /** Largest file in bytes. */
@@ -32,7 +32,6 @@ const MB = 1024 * 1024
 const exampleProps: Omit<Files1Props, 'upload'> = {
   accept: '.pdf,.png,.jpg,.jpeg,.docx,.xlsx,.pptx,.zip',
   acceptHint: 'PDF, PNG, JPG, Office files or ZIP, up to 25 MB each',
-  description: 'Briefs, artwork and contracts for the Fall launch campaign.',
   initialUploads: [
     {
       id: 'fall-launch-brief',
@@ -96,7 +95,9 @@ const Files1 = (props: Files1Props) => {
         <section className='@container flex flex-col gap-3'>
           <header className='flex flex-col gap-0.5'>
             <h2 className='font-semibold tracking-tight'>{title}</h2>
-            <p className='text-muted-foreground text-sm'>{description}</p>
+            {description && (
+              <p className='text-muted-foreground text-sm'>{description}</p>
+            )}
           </header>
           <FileDropzone
             accept={accept}

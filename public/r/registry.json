@@ -124,6 +124,7 @@
       "title": "Chart",
       "description": "Chart components.",
       "dependencies": [
+        "react-is",
         "recharts"
       ],
       "registryDependencies": [
@@ -556,6 +557,7 @@
       "title": "Gauge",
       "description": "Primitives for gauges and scores: a semicircle or three-quarter arc gauge built as a meter, with labelled bands, a target tick or zone and an animated fill, or a needle for a live reading with a band of recent values, labelled ticks such as a peak and an average, and a grey look while the reading is out of date; band labels as coloured words, plus band, weighted score and NPS helpers.",
       "registryDependencies": [
+        "https://www.dashboardblocks.com/r/circle.json",
         "https://www.dashboardblocks.com/r/format.json",
         "https://www.dashboardblocks.com/r/status-label.json",
         "https://www.dashboardblocks.com/r/use-reveal.json",
@@ -790,7 +792,7 @@
       "name": "link",
       "type": "registry:component",
       "title": "Link",
-      "description": "A link provider that makes every primitive render your router's link, for client-side navigation, with plain anchors as the default.",
+      "description": "A link provider that makes every primitive render your router's link, for client-side navigation, with plain anchors as the default, and puts a base path before app paths.",
       "files": [
         {
           "path": "registry/components/dashboardblocks/link.tsx",
@@ -1293,6 +1295,32 @@
           "path": "registry/lib/dashboardblocks/attempt.ts",
           "type": "registry:lib",
           "target": "@lib/dashboardblocks/attempt.ts"
+        }
+      ]
+    },
+    {
+      "name": "circle",
+      "type": "registry:lib",
+      "title": "Circle",
+      "description": "Geometry for round charts: a point on a circle, an arc between two angles, and the angle a pointer is at, in degrees clockwise from the top.",
+      "files": [
+        {
+          "path": "registry/lib/dashboardblocks/circle.ts",
+          "type": "registry:lib",
+          "target": "@lib/dashboardblocks/circle.ts"
+        }
+      ]
+    },
+    {
+      "name": "round-to-total",
+      "type": "registry:lib",
+      "title": "Round To Total",
+      "description": "Rounds a list of values to whole numbers that still add up to a total, such as shares that make 100%.",
+      "files": [
+        {
+          "path": "registry/lib/dashboardblocks/round-to-total.ts",
+          "type": "registry:lib",
+          "target": "@lib/dashboardblocks/round-to-total.ts"
         }
       ]
     },
@@ -2315,7 +2343,7 @@
           "deployments-01"
         ],
         "component": "ActivityFeed5",
-        "props": "{ description?: string; events?: { action?: string; author: { avatar?: string; name: string }; at: Date; channel: string; description: string; id: string; message?: { replies?: number; reactions?: number; tags?: string[]; text: string }; platform: \"slack\" | \"github\" }[]; now: Date; onAction?: (event: { action?: string; author: { avatar?: string; name: string }; at: Date; channel: string; description: string; id: string; message?: { replies?: number; reactions?: number; tags?: string[]; text: string }; platform: \"slack\" | \"github\" }) => void; onViewAll?: () => void; timeZone?: string; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; events?: { action?: string; author: { avatar?: string; name: string }; at: Date; channel: string; description?: string; id: string; message?: { replies?: number; reactions?: number; tags?: string[]; text: string }; platform: \"slack\" | \"github\" }[]; now: Date; onAction?: (event: { action?: string; author: { avatar?: string; name: string }; at: Date; channel: string; description?: string; id: string; message?: { replies?: number; reactions?: number; tags?: string[]; text: string }; platform: \"slack\" | \"github\" }) => void; onViewAll?: () => void; timeZone?: string; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Slack and GitHub activity in one timeline, with quoted messages and actions such as starting a review."
     },
@@ -2684,7 +2712,7 @@
           "chart-panel-01"
         ],
         "component": "Leaderboard4",
-        "props": "{ currency?: string; description?: string; period?: string; products?: { category: string; change: number | \"new\"; id: number; name: string; revenue: number; unitsSold: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ currency?: string; description?: string; products?: { category: string; change: number | \"new\"; id: number; name: string; revenue: number; unitsSold: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Products ranked by revenue with how far each moved in the ranking since the last period."
     },
@@ -2747,7 +2775,7 @@
           "data-table-02"
         ],
         "component": "ChartPanel1",
-        "props": "{ comparison?: string; currentLabel?: string; data?: { current: number; label: string; previous: number }[]; description: string; formatter?: (value: number) => string; previousLabel?: string; showPrevious?: boolean; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ comparison?: string; currentLabel?: string; data?: { current: number; label: string; previous: number }[]; description?: string; formatter?: (value: number) => string; previousLabel?: string; showPrevious?: boolean; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "This period's area against the previous period's dashed line, with the change written as a sentence."
     },
@@ -2814,7 +2842,7 @@
           "stat-group-01"
         ],
         "component": "ChartPanel3",
-        "props": "{ data?: Record<string, string | number> & { label: string; }[]; description: string; format?: (value: number) => string; periodLabel?: string; rest?: { label: string; value: number }; series: { color: string; key: string; label: string }[]; stats?: { changeType?: \"percent\" | \"points\" | \"count\"; detail?: ReactNode; formatter?: (value: number) => string; goodDirection?: \"up\" | \"down\"; key: string; label: string; previous?: number; tone?: \"warning\" | \"bad\"; value: number }[]; statsComparison?: string; summary?: { changeType?: \"percent\" | \"points\" | \"count\"; comparison: string; format?: (value: number) => string; label: string; previous?: number; value: number }; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ data?: Record<string, string | number> & { label: string; }[]; description?: string; format?: (value: number) => string; periodLabel?: string; rest?: { label: string; value: number }; series: { color: string; key: string; label: string }[]; stats?: { changeType?: \"percent\" | \"points\" | \"count\"; detail?: ReactNode; formatter?: (value: number) => string; goodDirection?: \"up\" | \"down\"; key: string; label: string; previous?: number; tone?: \"warning\" | \"bad\"; value: number }[]; statsComparison?: string; summary?: { changeType?: \"percent\" | \"points\" | \"count\"; comparison: string; format?: (value: number) => string; label: string; previous?: number; value: number }; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Monthly totals as stacked bars split by category, with the average and the latest total labelled."
     },
@@ -2846,7 +2874,7 @@
           "activity-feed-01"
         ],
         "component": "ChartPanel4",
-        "props": "{ data?: { label: string; value: number }[]; description: string; formatter?: (value: number) => string; goal?: { label: string; value: number }; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ data?: { label: string; value: number }[]; description?: string; formatter?: (value: number) => string; goal?: { label: string; value: number }; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A single series of bars with the latest period highlighted and labelled, against a goal line."
     },
@@ -2910,7 +2938,7 @@
           "deployments-01"
         ],
         "component": "ChartPanel6",
-        "props": "{ comparison?: string; data?: Record<string, string | number> & { label: string; }[]; description: string; formatter?: (value: number) => string; headline: string; labelHeading?: string; limit?: { label: string; value: number }; percentiles: { key: string; label: string }[]; previous?: number; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ comparison?: string; data?: Record<string, string | number> & { label: string; }[]; description?: string; formatter?: (value: number) => string; headline: string; labelHeading?: string; limit?: { label: string; value: number }; percentiles: { key: string; label: string }[]; previous?: number; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Several ordered lines, such as percentiles, in one hue from light to full strength, labelled at their ends, against an SLO line."
     },
@@ -2938,7 +2966,7 @@
           "stat-group-02"
         ],
         "component": "Breakdown1",
-        "props": "{ description: string; formatter?: (value: number) => string; segments?: { color: string; label: string; value: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; formatter?: (value: number) => string; segments?: { color: string; label: string; value: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A single 100% bar splitting a total into categories, with each value and share listed below."
     },
@@ -2981,7 +3009,8 @@
         "https://www.dashboardblocks.com/r/block-state.json",
         "https://www.dashboardblocks.com/r/breakdown.json",
         "https://www.dashboardblocks.com/r/chart.json",
-        "https://www.dashboardblocks.com/r/kpi.json"
+        "https://www.dashboardblocks.com/r/kpi.json",
+        "https://www.dashboardblocks.com/r/round-to-total.json"
       ],
       "files": [
         {
@@ -3064,7 +3093,7 @@
           "chart-panel-01"
         ],
         "component": "Funnel1",
-        "props": "{ description: string; link?: { href: string; label: string }; stages?: { label: string; value: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; link?: { href: string; label: string }; stages?: { label: string; value: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Each stage as a bar sized against the first, with the conversion at each step and overall."
     },
@@ -3128,7 +3157,7 @@
           "data-table-03"
         ],
         "component": "Funnel3",
-        "props": "{ description: string; stages?: { label: string; value: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; stages?: { label: string; value: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A vertical stepper through the stages that calls out the step with the biggest drop-off."
     },
@@ -3365,7 +3394,7 @@
           "data-table-02"
         ],
         "component": "StatGroup2",
-        "props": "{ comparison?: string; description?: string; metrics?: { history: number[]; changeType?: \"percent\" | \"points\" | \"count\"; detail?: ReactNode; formatter?: (value: number) => string; goodDirection?: \"up\" | \"down\"; key: string; label: string; previous?: number; tone?: \"warning\" | \"bad\"; value: number }[]; placeholders?: number; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ comparison?: string; description?: null | string; metrics?: { history: number[]; changeType?: \"percent\" | \"points\" | \"count\"; detail?: ReactNode; formatter?: (value: number) => string; goodDirection?: \"up\" | \"down\"; key: string; label: string; previous?: number; tone?: \"warning\" | \"bad\"; value: number }[]; placeholders?: number; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A row of metrics, each with its change and a 14-day sparkline, under a sentence saying how many improved."
     },
@@ -3477,7 +3506,7 @@
           "chart-panel-01"
         ],
         "component": "DashboardHeader1",
-        "props": "{ defaultFilters?: { field: string; value: string }[]; defaultPreset?: \"24h\" | \"today\" | \"7d\" | \"30d\" | \"90d\"; filterFields: { field: string; values: string[] }[]; onExport?: (format: string) => void; title: string; today: Date }"
+        "props": "{ defaultFilters?: { field: string; value: string }[]; defaultPreset?: \"24h\" | \"today\" | \"7d\" | \"30d\" | \"90d\" | \"12m\"; filterFields: { field: string; values: string[] }[]; onExport?: (format: string) => void; title: string; today: Date }"
       },
       "description": "A dashboard header with a title, date range presets, a compare switch, removable filter chips, an add filter menu and export."
     },
@@ -3503,7 +3532,7 @@
           "chart-panel-01"
         ],
         "component": "DashboardHeader2",
-        "props": "{ defaultPreset?: \"24h\" | \"today\" | \"7d\" | \"30d\" | \"90d\"; onExport?: (format: string) => void; title: string; today: Date }"
+        "props": "{ defaultPreset?: \"24h\" | \"today\" | \"7d\" | \"30d\" | \"90d\" | \"12m\"; onExport?: (format: string) => void; title: string; today: Date }"
       },
       "description": "A short dashboard header with a title, a date range menu and an export button."
     },
@@ -3531,7 +3560,7 @@
           "chart-panel-02"
         ],
         "component": "DashboardHeader3",
-        "props": "{ defaultFilters?: { field: string; value: string }[]; defaultPreset?: \"24h\" | \"today\" | \"7d\" | \"30d\" | \"90d\"; onExport?: (format: string) => void; title: string; today: Date }"
+        "props": "{ defaultFilters?: { field: string; value: string }[]; defaultPreset?: \"24h\" | \"today\" | \"7d\" | \"30d\" | \"90d\" | \"12m\"; onExport?: (format: string) => void; title: string; today: Date }"
       },
       "description": "A dashboard header with date range presets as a segmented control, a compare switch and a filter chip."
     },
@@ -3558,7 +3587,7 @@
           "stat-group-02"
         ],
         "component": "DashboardHeader4",
-        "props": "{ defaultPreset?: \"24h\" | \"today\" | \"7d\" | \"30d\" | \"90d\"; description?: string; lastUpdated: string; onExport?: (format: string) => void; onRefresh?: () => Promise<void>; title: string; today: Date; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ defaultPreset?: \"24h\" | \"today\" | \"7d\" | \"30d\" | \"90d\" | \"12m\"; description?: string; lastUpdated: string; onExport?: (format: string) => void; onRefresh?: () => Promise<void>; title: string; today: Date; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A dashboard header with a description, the time of the last update and a refresh button beside the date range and export."
     },
@@ -3585,7 +3614,7 @@
           "stat-group-02"
         ],
         "component": "DataTable1",
-        "props": "{ description?: string; period?: string; rows?: { bounceRate: number; duration: number; path: string; views: number; visitors: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; rows?: { bounceRate: number; duration: number; path: string; views: number; visitors: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A table of rows with sortable column headers."
     },
@@ -3613,7 +3642,7 @@
           "leaderboard-01"
         ],
         "component": "DataTable2",
-        "props": "{ description?: string; period?: string; rows?: { category: string; name: string; revenue: number; units: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; rows?: { category: string; name: string; revenue: number; units: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Revenue by product, each with a bar scaled to the top product and its share of the total."
     },
@@ -4218,7 +4247,7 @@
           "stat-group-01"
         ],
         "component": "Goals3",
-        "props": "{ daily?: number[]; description: string; days: string[]; formatter?: (value: number) => string; target: number; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ daily?: number[]; description?: string; days: string[]; formatter?: (value: number) => string; target: number; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Cumulative progress this month, projected to the end of the month at the current daily rate, with the day it reaches the target or how far short it ends."
     },
@@ -4641,7 +4670,7 @@
           "retention-03"
         ],
         "component": "Billing1",
-        "props": "{ currency?: string; description: string; movement?: { contraction: number; churn: number; expansion: number; newBusiness: number; starting: number }; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ currency?: string; description?: string; movement?: { contraction: number; churn: number; expansion: number; newBusiness: number; starting: number }; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Starting to ending monthly recurring revenue as a waterfall chart, with ending MRR against the start of the month, net new revenue and net revenue retention."
     },
@@ -4985,7 +5014,7 @@
           "pipeline-02"
         ],
         "component": "Pipeline3",
-        "props": "{ description?: string; items?: { enteredStageAt: Date; id: string; owner?: string; ownerAvatar?: string; stage: string; subtitle?: string; title: string; value?: number }[]; noun?: string; now: Date; stages: { expectedDays?: number; id: string; label: string; probability?: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; items?: { enteredStageAt: Date; id: string; owner?: string; ownerAvatar?: string; stage: string; subtitle?: string; title: string; value?: number }[]; now: Date; stages: { expectedDays?: number; id: string; label: string; probability?: number }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Items that have been in a stage longer than expected, longest first, with how long they have waited and who owns them."
     },
@@ -5219,7 +5248,7 @@
           "team-04"
         ],
         "component": "Team3",
-        "props": "{ description: string; people?: { avatar?: string; id: string; name: string; presence?: \"online\" | \"away\" | \"offline\" }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; people?: { avatar?: string; id: string; name: string; presence?: \"online\" | \"away\" | \"offline\" }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "How many people are online, with their avatars and the team split by presence."
     },
@@ -5761,7 +5790,7 @@
           "progress-kpi-01"
         ],
         "component": "Forecast3",
-        "props": "{ current?: number; description: string; elapsed: number; formatter?: (value: number) => string; target: number; title: string; total: number; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ current?: number; description?: string; elapsed: number; formatter?: (value: number) => string; target: number; title: string; total: number; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Month to date, projected to the end of the month at the daily run-rate, with what is needed per day to hit the target."
     },
@@ -5887,7 +5916,7 @@
           "funnel-01"
         ],
         "component": "Retention3",
-        "props": "{ description: string; milestones?: { label: string; current: number; previous: number }[]; placeholders?: number; previousLabel?: string; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; milestones?: { label: string; current: number; previous: number }[]; placeholders?: number; previousLabel?: string; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Day 1, 7 and 30 retention for the latest cohort, with the change against the cohort before written out."
     },
@@ -6187,7 +6216,7 @@
           "geo-02"
         ],
         "component": "Flow1",
-        "props": "{ description: string; links?: { source: string; target: string; value: number }[]; nodes?: { color?: string; id: string; kind?: \"default\" | \"exit\" | \"gap\"; label: string }[]; goal: string; title: string; unit?: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; links?: { source: string; target: string; value: number }[]; nodes?: { color?: string; id: string; kind?: \"default\" | \"exit\" | \"gap\"; label: string }[]; goal: string; title: string; unit?: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Sessions from each source through the landing page, to signing up, browsing on or bouncing."
     },
@@ -6484,7 +6513,7 @@
           "activity-feed-01"
         ],
         "component": "Realtime3",
-        "props": "{ description: string; events?: { at: Date; detail: string; id: string; kind: \"order\" | \"signup\" | \"refund\" | \"message\"; label: string }[]; limit?: number; now: Date; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; events?: { at: Date; detail: string; id: string; kind: \"order\" | \"signup\" | \"refund\" | \"message\"; label: string }[]; limit?: number; now: Date; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Orders, sign-ups, refunds and messages as they arrive, newest first, with a pause button."
     },
@@ -6608,7 +6637,7 @@
           "feedback-02"
         ],
         "component": "Feedback3",
-        "props": "{ description: string; now: Date; reviews?: { author: string; avatar?: string; date: Date; id: string; rating: number; replied?: boolean; source: string; text: string }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ now: Date; reviews?: { author: string; avatar?: string; date: Date; id: string; rating: number; replied?: boolean; source: string; text: string }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "The latest reviews with their rating and source, flagging low ratings still waiting for a reply."
     },
@@ -7006,7 +7035,7 @@
           "security-01"
         ],
         "component": "Security4",
-        "props": "{ checks?: { detail: string; id: string; label: string; result: \"pass\" | \"warn\" | \"fail\"; weight?: number }[]; description: string; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ checks?: { detail: string; id: string; label: string; result: \"pass\" | \"warn\" | \"fail\"; weight?: number }[]; description?: string; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A security score on a banded gauge, built from workspace checks, with failing checks first and what to do about each."
     },
@@ -7068,7 +7097,7 @@
           "settings-01"
         ],
         "component": "Security6",
-        "props": "{ acsUrl: string; connection?: { certificate: string; issuer: string; provider: string; signInUrl: string }; connectionStatus?: \"error\" | \"connected\" | \"disconnected\" | \"importing\" | \"paused\" | \"revoked\"; description: string; domains?: { domain: string; id: string; txtRecord: string; verified: boolean }[]; enforced?: boolean; entityId: string; onEnforcedChange?: (enforced: boolean) => void; onSave?: (connection: { certificate: string; issuer: string; provider: string; signInUrl: string }) => void; onVerifyDomain?: (id: string) => boolean | Promise<boolean>; providers: string[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ acsUrl: string; connection?: { certificate: string; issuer: string; provider: string; signInUrl: string }; connectionStatus?: \"error\" | \"connected\" | \"disconnected\" | \"importing\" | \"paused\" | \"revoked\"; description?: string; domains?: { domain: string; id: string; txtRecord: string; verified: boolean }[]; enforced?: boolean; entityId: string; onEnforcedChange?: (enforced: boolean) => void; onSave?: (connection: { certificate: string; issuer: string; provider: string; signInUrl: string }) => void; onVerifyDomain?: (id: string) => boolean | Promise<boolean>; providers: string[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A single sign-on connection with details to copy into your identity provider, verified domains, and a switch to require it."
     },
@@ -7346,7 +7375,7 @@
           "team-01"
         ],
         "component": "Settings1",
-        "props": "{ currentMemberId: string; description: string; invites?: { email: string; id: string; role: \"owner\" | \"admin\" | \"member\" | \"viewer\"; sentAt: Date }[]; members?: { avatar?: string; email: string; id: string; name: string; role: \"owner\" | \"admin\" | \"member\" | \"viewer\" }[]; now: Date; onInvite?: (email: string, role: \"owner\" | \"admin\" | \"member\" | \"viewer\") => void; onRemoveMember?: (id: string) => void; onResendInvite?: (id: string) => void; onRevokeInvite?: (id: string) => void; onRoleChange?: (id: string, role: \"owner\" | \"admin\" | \"member\" | \"viewer\") => void; seats?: number; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ currentMemberId: string; description?: string; invites?: { email: string; id: string; role: \"owner\" | \"admin\" | \"member\" | \"viewer\"; sentAt: Date }[]; members?: { avatar?: string; email: string; id: string; name: string; role: \"owner\" | \"admin\" | \"member\" | \"viewer\" }[]; now: Date; onInvite?: (email: string, role: \"owner\" | \"admin\" | \"member\" | \"viewer\") => void; onRemoveMember?: (id: string) => void; onResendInvite?: (id: string) => void; onRevokeInvite?: (id: string) => void; onRoleChange?: (id: string, role: \"owner\" | \"admin\" | \"member\" | \"viewer\") => void; seats?: number; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Invite people by email with a role, change roles, remove members and resend or revoke pending invites, counted against the plan's seats."
     },
@@ -7406,7 +7435,7 @@
           "settings-07"
         ],
         "component": "Settings3",
-        "props": "{ channels: { id: string; label: string; unavailable?: ReactNode }[]; description: string; groups?: { events: { description?: string; id: string; label: string }[]; id: string; label: string }[]; onChange?: (preferences: {  }) => void | { status: \"error\"; message: string } | Promise<void | { status: \"error\"; message: string }>; preferences?: {  }; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ channels: { id: string; label: string; unavailable?: ReactNode }[]; description?: string; groups?: { events: { description?: string; id: string; label: string }[]; id: string; label: string }[]; onChange?: (preferences: {  }) => void | { status: \"error\"; message: string } | Promise<void | { status: \"error\"; message: string }>; preferences?: {  }; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Each notification against each channel, grouped by topic, with a switch for each one and a switch for the whole channel."
     },
@@ -7438,7 +7467,7 @@
           "settings-02"
         ],
         "component": "Settings4",
-        "props": "{ description: string; integrations?: { category: string; description: string; detail?: string; id: string; logo?: ReactNode; name: string; status: \"error\" | \"connected\" | \"disconnected\" | \"importing\" | \"paused\" | \"revoked\" }[]; onConfigure?: (id: string) => void; onConnect?: (id: string) => void; onDisconnect?: (id: string) => void; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; integrations?: { category: string; description: string; detail?: string; id: string; logo?: ReactNode; name: string; status: \"error\" | \"connected\" | \"disconnected\" | \"importing\" | \"paused\" | \"revoked\" }[]; onConfigure?: (id: string) => void; onConnect?: (id: string) => void; onDisconnect?: (id: string) => void; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Connected and available integrations in tabs, one row each with what it does, its status and a prompt for ones that need reconnecting."
     },
@@ -7506,7 +7535,7 @@
           "security-06"
         ],
         "component": "Settings6",
-        "props": "{ actions: { action: string; choose?: { label: string; options: { disabled?: boolean; icon?: ReactNode; label: string; value: string }[]; placeholder?: string }; confirm?: boolean; description: string; disabled?: boolean; id: string; label: string }[]; description: string; lockedMessage?: string; onAction?: (id: string, choice: string) => void | Promise<unknown>; title: string; workspace: string }"
+        "props": "{ actions: { action: string; choose?: { label: string; options: { detail?: string; disabled?: boolean; icon?: ReactNode; label: string; value: string }[]; placeholder?: string }; confirm?: boolean; description: string; disabled?: boolean; id: string; label: string }[]; description?: string; lockedMessage?: string; onAction?: (id: string, choice: string) => void | Promise<unknown>; title: string; workspace: string }"
       },
       "description": "Transferring, archiving and deleting a workspace, with the new owner picked from the admins and deletion confirmed by typing the workspace name."
     },
@@ -7538,7 +7567,7 @@
           "settings-03"
         ],
         "component": "Settings7",
-        "props": "{ description: string; onAvatarChange?: (file: null | File) => void; onSave?: (profile: { avatar?: string; email: string; name: string; theme: \"light\" | \"dark\" | \"system\"; timeZone: string }) => void | { name?: string; email?: string } | Promise<void | { name?: string; email?: string }>; profile?: { avatar?: string; email: string; name: string; theme: \"light\" | \"dark\" | \"system\"; timeZone: string }; timeZones: { label: string; value: string }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ description?: string; onAvatarChange?: (file: null | File) => void; onSave?: (profile: { avatar?: string; email: string; name: string; theme: \"light\" | \"dark\" | \"system\"; timeZone: string }) => void | { name?: string; email?: string } | Promise<void | { name?: string; email?: string }>; profile?: { avatar?: string; email: string; name: string; theme: \"light\" | \"dark\" | \"system\"; timeZone: string }; timeZones: { label: string; value: string }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A profile form with your photo, name, email, time zone and theme, a save bar that shows once something changes, and a new email confirmed before it takes effect."
     },
@@ -7564,7 +7593,7 @@
           "app-shell-02"
         ],
         "component": "AppShell1",
-        "props": "{ banner?: ReactNode; breadcrumbs: { href?: string; label: string }[]; children?: ReactNode; notificationCount?: number; onCreateWorkspace?: () => void; onNotificationsClick?: () => void; onSearch?: () => void; onSignOut?: () => void; onWorkspaceChange?: (id: string) => void; panel?: { children: ReactNode; label: string; icon?: ReactNode; onOpenChange: (open: boolean) => void; open: boolean; shortcut?: string }; pathname: string; searchPlaceholder?: string; secondarySections?: { items: { badge?: ReactNode; href?: string; icon: ReactNode; items?: { badge?: ReactNode; href: string; icon?: ReactNode; title: string }[]; onSelect?: () => void; title: string }[]; label?: string }[]; sections: { items: { badge?: ReactNode; href?: string; icon: ReactNode; items?: { badge?: ReactNode; href: string; icon?: ReactNode; title: string }[]; onSelect?: () => void; title: string }[]; label?: string }[]; theme?: { onValueChange: (theme: \"light\" | \"dark\" | \"system\") => void; value: \"light\" | \"dark\" | \"system\" }; user: { avatar?: string; email: string; name: string }; userLinks: { href: string; icon: ReactNode; label: string }[]; workspaceId?: string; workspaces: { id: string; logo: ReactNode; name: string; plan?: string }[] }"
+        "props": "{ banner?: ReactNode; breadcrumbs: { href?: string; label: string }[]; children?: ReactNode; homeHref?: string; notificationCount?: number; onCreateWorkspace?: () => void; onNotificationsClick?: () => void; onSearch?: () => void; onSignOut?: () => void; onWorkspaceChange?: (id: string) => void; panel?: { children: ReactNode; label: string; icon?: ReactNode; onOpenChange: (open: boolean) => void; open: boolean; shortcut?: string }; pathname: string; searchPlaceholder?: string; secondarySections?: { items: { badge?: ReactNode; href?: string; icon: ReactNode; items?: { badge?: ReactNode; href: string; icon?: ReactNode; title: string }[]; onSelect?: () => void; title: string }[]; label?: string }[]; sections: { items: { badge?: ReactNode; href?: string; icon: ReactNode; items?: { badge?: ReactNode; href: string; icon?: ReactNode; title: string }[]; onSelect?: () => void; title: string }[]; label?: string }[]; theme?: { onValueChange: (theme: \"light\" | \"dark\" | \"system\") => void; system?: boolean; value: \"light\" | \"dark\" | \"system\" }; user: { avatar?: string; email: string; name: string }; userLinks: { href: string; icon: ReactNode; label: string }[]; workspaceId?: string; workspaces: { id: string; logo: ReactNode; name: string; plan?: string }[] }"
       },
       "description": "A sidebar app shell with a workspace switcher, navigation sections with count badges, a user menu and a top bar with breadcrumbs, search and notifications."
     },
@@ -7618,7 +7647,7 @@
           "app-shell-01"
         ],
         "component": "AppShell3",
-        "props": "{ actions?: ReactNode; breadcrumbs: { href?: string; label: string }[]; breadcrumbsFrom?: \"sm\"; children?: ReactNode; homeHref?: string; notificationCount?: number; onCreateWorkspace?: () => void; onNotificationsClick?: () => void; onSearch?: () => void; onSignOut?: () => void; pathname: string; searchIn?: \"header\" | \"sidebar\"; secondarySections?: { items: { badge?: ReactNode; href?: string; icon: ReactNode; items?: { badge?: ReactNode; href: string; icon?: ReactNode; title: string }[]; onSelect?: () => void; title: string }[]; label?: string }[]; sections: { items: { badge?: ReactNode; href?: string; icon: ReactNode; items?: { badge?: ReactNode; href: string; icon?: ReactNode; title: string }[]; onSelect?: () => void; title: string }[]; label?: string }[]; theme?: { onValueChange: (theme: \"light\" | \"dark\" | \"system\") => void; value: \"light\" | \"dark\" | \"system\" }; usage?: { action?: { href: string; label: string }; limit: number; note?: ReactNode; unit?: string; title: string; used: number }; user: { avatar?: string; email: string; name: string }; userLinks: { href: string; icon: ReactNode; label: string }[]; workspaces: { id: string; logo: ReactNode; name: string; plan?: string }[] }"
+        "props": "{ actions?: ReactNode; breadcrumbs: { href?: string; label: string }[]; breadcrumbsFrom?: \"sm\"; children?: ReactNode; homeHref?: string; notificationCount?: number; onCreateWorkspace?: () => void; onNotificationsClick?: () => void; onSearch?: () => void; onSignOut?: () => void; pathname: string; searchIn?: \"header\" | \"sidebar\"; secondarySections?: { items: { badge?: ReactNode; href?: string; icon: ReactNode; items?: { badge?: ReactNode; href: string; icon?: ReactNode; title: string }[]; onSelect?: () => void; title: string }[]; label?: string }[]; sections: { items: { badge?: ReactNode; href?: string; icon: ReactNode; items?: { badge?: ReactNode; href: string; icon?: ReactNode; title: string }[]; onSelect?: () => void; title: string }[]; label?: string }[]; theme?: { onValueChange: (theme: \"light\" | \"dark\" | \"system\") => void; system?: boolean; value: \"light\" | \"dark\" | \"system\" }; usage?: { action?: { href: string; label: string }; limit: number; note?: ReactNode; unit?: string; title: string; used: number }; user: { avatar?: string; email: string; name: string }; userLinks: { href: string; icon: ReactNode; label: string }[]; workspaces: { id: string; logo: ReactNode; name: string; plan?: string }[] }"
       },
       "description": "An app shell with the page set in a card beside the sidebar, and plan usage with an upgrade link above the user menu."
     },
@@ -7675,7 +7704,7 @@
           "forms-04"
         ],
         "component": "Forms1",
-        "props": "{ defaultValues?: { bio: string; email: string; name: string; slug: string; timezone: string; weeklyDigest: boolean; workspaceName: string }; description: string; domain: string; onSubmit?: (values: { bio: string; email: string; name: string; slug: string; timezone: string; weeklyDigest: boolean; workspaceName: string }) => Promise<void | { name?: string; email?: string; bio?: string; slug?: string; timezone?: string; weeklyDigest?: string; workspaceName?: string }>; timezones: { label: string; value: string }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ defaultValues?: { bio: string; email: string; name: string; slug: string; timezone: string; weeklyDigest: boolean; workspaceName: string }; description?: string; domain: string; onSubmit?: (values: { bio: string; email: string; name: string; slug: string; timezone: string; weeklyDigest: boolean; workspaceName: string }) => Promise<void | { name?: string; email?: string; bio?: string; slug?: string; timezone?: string; weeklyDigest?: string; workspaceName?: string }>; timezones: { label: string; value: string }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A form with fields grouped into titled sections and a save bar that appears while there are unsaved changes."
     },
@@ -8010,7 +8039,7 @@
           "forms-01"
         ],
         "component": "PageHeader1",
-        "props": "{ createLabel?: null | string; description?: string; exportLabel?: null | string; onCreate?: () => void; onExport?: () => void; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ createLabel?: null | string; description?: null | string; exportLabel?: null | string; onCreate?: () => void; onExport?: () => void; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A page title and description with a secondary action and a main action."
     },
@@ -8576,7 +8605,7 @@
           "files-03"
         ],
         "component": "Files1",
-        "props": "{ accept: string; acceptHint: string; description: string; initialUploads?: { error?: string; file?: File; id: string; name: string; progress: number; rejected?: boolean; size: number; status: \"error\" | \"done\" | \"queued\" | \"canceled\" | \"uploading\"; type: string; url?: string }[]; maxFiles: number; maxSize: number; title: string; upload: (file: File, options: { onProgress: (progress: number) => void; signal: AbortSignal }) => Promise<void | { url?: string }> }"
+        "props": "{ accept: string; acceptHint: string; description?: string; initialUploads?: { error?: string; file?: File; id: string; name: string; progress: number; rejected?: boolean; size: number; status: \"error\" | \"done\" | \"queued\" | \"canceled\" | \"uploading\"; type: string; url?: string }[]; maxFiles: number; maxSize: number; title: string; upload: (file: File, options: { onProgress: (progress: number) => void; signal: AbortSignal }) => Promise<void | { url?: string }> }"
       },
       "description": "A dropzone showing the accepted types and size limit, with each upload's progress and cancel, retry and remove actions."
     },
@@ -8639,7 +8668,7 @@
           "usage-meter-01"
         ],
         "component": "Files3",
-        "props": "{ breakdown?: { kind: \"archive\" | \"audio\" | \"code\" | \"document\" | \"folder\" | \"image\" | \"other\" | \"pdf\" | \"presentation\" | \"spreadsheet\" | \"video\"; label?: string; size: number }[]; largestFiles?: { href: string; id: string; kind: \"archive\" | \"audio\" | \"code\" | \"document\" | \"folder\" | \"image\" | \"other\" | \"pdf\" | \"presentation\" | \"spreadsheet\" | \"video\"; location: string; name: string; size: number }[]; limit: number; onDelete?: (file: { href: string; id: string; kind: \"archive\" | \"audio\" | \"code\" | \"document\" | \"folder\" | \"image\" | \"other\" | \"pdf\" | \"presentation\" | \"spreadsheet\" | \"video\"; location: string; name: string; size: number }) => Promise<void>; plan: string; title: string; upgradeHint: string; upgradeHref: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ breakdown?: { kind: \"archive\" | \"audio\" | \"code\" | \"document\" | \"folder\" | \"image\" | \"other\" | \"pdf\" | \"presentation\" | \"spreadsheet\" | \"video\"; label?: string; size: number }[]; largestFiles?: { href: string; id: string; kind: \"archive\" | \"audio\" | \"code\" | \"document\" | \"folder\" | \"image\" | \"other\" | \"pdf\" | \"presentation\" | \"spreadsheet\" | \"video\"; location: string; name: string; size: number }[]; limit: number; onDelete?: (file: { href: string; id: string; kind: \"archive\" | \"audio\" | \"code\" | \"document\" | \"folder\" | \"image\" | \"other\" | \"pdf\" | \"presentation\" | \"spreadsheet\" | \"video\"; location: string; name: string; size: number }) => Promise<void>; title: string; upgradeHint: string; upgradeHref: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "Storage used against the plan, split by kind of file, with the largest files and the space deleting them would free."
     },

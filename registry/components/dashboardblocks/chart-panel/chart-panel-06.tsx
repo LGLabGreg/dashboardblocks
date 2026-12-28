@@ -48,7 +48,7 @@ interface ChartPanel6Props extends BlockStateProps {
   comparison?: string
   /** Leave out, or pass none, to show the empty state. */
   data?: Array<Record<string, number | string> & { label: string }>
-  description: string
+  description?: string
   formatter?: ChartValueFormatter
   /** The percentile key shown as the headline number and checked against `limit`. */
   headline: string
@@ -73,7 +73,7 @@ const exampleProps: ChartPanel6Props = {
     }
   }),
   comparison: 'this time yesterday',
-  description: 'Response time percentiles for each hour of the last 24.',
+  description: 'Last 24 hours.',
   formatter: (value) => `${formatNumber(value)} ms`,
   headline: 'p95',
   limit: { label: 'SLO', value: 240 },
@@ -119,7 +119,9 @@ const ChartPanel6 = (props: ChartPanel6Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <p className='text-muted-foreground text-sm'>{description}</p>
+              {description && (
+                <p className='text-muted-foreground text-sm'>{description}</p>
+              )}
             </header>
             <div className='flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-t pt-4'>
               <div className='flex flex-col gap-1'>
@@ -231,7 +233,7 @@ const ChartPanel6 = (props: ChartPanel6Props) => {
               </ResponsiveContainer>
             </ChartPanelFigure>
             <ChartPanelTable
-              caption={`${title}: ${description}${limit ? ` ${limit.label}: ${formatter(limit.value)}.` : ''}`}
+              caption={`${title}${description ? `: ${description}` : ''}${limit ? ` ${limit.label}: ${formatter(limit.value)}.` : ''}`}
               columns={[
                 { key: 'label', label: labelHeading },
                 ...percentiles.map((item) => ({

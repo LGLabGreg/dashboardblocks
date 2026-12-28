@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -32,7 +31,6 @@ interface Pipeline {
 }
 
 interface Deployments4Props extends BlockStateProps {
-  /** Defaults to a sentence naming the pipeline that fails most. */
   description?: string
   /** Leave out, or pass none, to show the empty state. */
   pipelines?: Pipeline[]
@@ -91,17 +89,8 @@ const passRate = (runs: DeployStatus[]) => {
 const rateTone = (rate: number): StatusTone =>
   rate >= HEALTHY_RATE ? 'good' : rate >= 0.8 ? 'warning' : 'bad'
 
-const summarize = (pipelines: Pipeline[]) => {
-  if (pipelines.length === 0) return 'No pipelines yet.'
-  const healthy = pipelines.filter(
-    (pipeline) => passRate(pipeline.runs).rate >= HEALTHY_RATE,
-  ).length
-  return `${healthy} of ${pipelines.length} pipelines pass ${formatPercent(HEALTHY_RATE)} of runs.`
-}
-
 const Deployments4 = (props: Deployments4Props) => {
-  const { pipelines = [], errorMessage, status, title } = props
-  const { description = summarize(pipelines) } = props
+  const { description, pipelines = [], errorMessage, status, title } = props
 
   return (
     <Card>
@@ -113,9 +102,9 @@ const Deployments4 = (props: Deployments4Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
             <div className='border-t'>
               <BlockStateRows rows={4} />

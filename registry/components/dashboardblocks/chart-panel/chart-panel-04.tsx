@@ -51,7 +51,7 @@ interface MonthValue {
 interface ChartPanel4Props extends BlockStateProps {
   /** Leave out, or pass no months, to show the empty state. */
   data?: MonthValue[]
-  description: string
+  description?: string
   formatter?: ChartValueFormatter
   /** A target drawn as a line across the bars, and said in words against the latest value. */
   goal?: { label: string; value: number }
@@ -73,7 +73,6 @@ const exampleProps: ChartPanel4Props = {
     { label: 'Aug', value: 55_600 },
     { label: 'Sep', value: 59_400 },
   ],
-  description: 'Monthly recurring revenue at the end of each of the last 12 months.',
   formatter: (value) => formatCurrency(value),
   goal: { label: 'Goal', value: 60_000 },
   title: 'MRR',
@@ -104,7 +103,9 @@ const ChartPanel4 = (props: ChartPanel4Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <p className='text-muted-foreground text-sm'>{description}</p>
+              {description && (
+                <p className='text-muted-foreground text-sm'>{description}</p>
+              )}
             </header>
             <div className='flex flex-col gap-1 border-t pt-4'>
               <BlockReady className='w-16 text-sm'>

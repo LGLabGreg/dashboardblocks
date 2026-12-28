@@ -363,9 +363,6 @@ function buildCrmData({ preset, segment }: Query, today: Date) {
     (deal) => !segment || deal.segment === segment,
   )
   const reps = REPS.filter((rep) => !segment || rep.segment === segment)
-  const bestMonth = months.reduce((best, month) =>
-    month.value > best.value ? month : best,
-  )
 
   return {
     activity: ACTIVITY.filter((item) => !segment || item.segment === segment)
@@ -390,7 +387,6 @@ function buildCrmData({ preset, segment }: Query, today: Date) {
       name: rep.name,
       quota: rep.quota,
     })),
-    bookingsSummary: `${bestMonth.label} was the best month of the last 12, with ${currency(bestMonth.value)} won.`,
     previousLabel: formatDateRange(previousRange),
     quarter: { label: `Q${quarter + 1} ${today.getUTCFullYear()}` },
     stages: STAGES.map((stage) => {
@@ -470,7 +466,7 @@ const Dashboard4 = (props: Dashboard4Props) => {
             <ExportMenu disabled={status !== undefined || empty} onExport={() => {}} />
           </div>
           <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
-            <p className='text-muted-foreground min-w-0 leading-relaxed'>
+            <div className='text-muted-foreground min-w-0 leading-relaxed'>
               Showing{' '}
               <DateRangePicker
                 onValueChange={(preset) => update({ preset })}
@@ -483,7 +479,7 @@ const Dashboard4 = (props: Dashboard4Props) => {
                 , {formatDateRange(range)}, compared with{' '}
                 {formatDateRange(getPreviousRange(range))}.
               </span>
-            </p>
+            </div>
             <div className='flex flex-wrap items-center gap-2'>
               {query.segment && (
                 <FilterChip
@@ -521,6 +517,7 @@ const Dashboard4 = (props: Dashboard4Props) => {
               errorMessage={errorMessage}
               status={status}
               comparison={data.previousLabel}
+              description={null}
               metrics={empty ? [] : data.stats}
               title='Sales performance'
             />
@@ -539,7 +536,6 @@ const Dashboard4 = (props: Dashboard4Props) => {
               errorMessage={errorMessage}
               status={status}
               data={empty ? [] : data.months}
-              description={status || empty ? '' : data.bookingsSummary}
               formatter={currency}
               title='Bookings'
             />
@@ -548,7 +544,6 @@ const Dashboard4 = (props: Dashboard4Props) => {
             <Funnel3
               errorMessage={errorMessage}
               status={status}
-              description='How far new leads got, step by step.'
               stages={empty ? [] : data.funnel}
               title='Lead conversion'
             />
@@ -576,7 +571,6 @@ const Dashboard4 = (props: Dashboard4Props) => {
               errorMessage={errorMessage}
               status={status}
               items={empty ? [] : data.deals}
-              noun='open deals'
               now={today}
               stages={STAGES}
               title='Stuck deals'

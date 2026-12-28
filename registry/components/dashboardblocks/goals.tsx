@@ -4,6 +4,7 @@ import { useBlockState } from '@/registry/components/dashboardblocks/block-state
 import {
   StatusLabel,
   type StatusTone,
+  type StatusLabelProps,
 } from '@/registry/components/dashboardblocks/status-label'
 import { useReveal } from '@/registry/hooks/use-reveal'
 
@@ -51,10 +52,18 @@ const paceConfig: Record<PaceStatus, { label: string; tone: StatusTone }> = {
   'on-track': { label: 'On track', tone: 'good' },
 }
 
-function PaceLabel({ className, status }: { className?: string; status: PaceStatus }) {
+function PaceLabel({
+  className,
+  status,
+  variant,
+}: {
+  className?: string
+  status: PaceStatus
+  variant?: StatusLabelProps['variant']
+}) {
   const config = paceConfig[status]
   return (
-    <StatusLabel className={className} tone={config.tone}>
+    <StatusLabel variant={variant} className={className} tone={config.tone}>
       {config.label}
     </StatusLabel>
   )

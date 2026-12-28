@@ -17,11 +17,12 @@ interface StatusLabelProps extends ComponentProps<'span'> {
   indicator?: ReactNode
   tone: StatusTone
   /**
-   * `badge` for a status that stands on its own; `text` for one inside a
-   * sentence or a `Details` line.
+   * `badge` for a status that stands on its own; `row` for one in a list or a
+   * table, a badge only when its tone is `warning` or `bad` and plain muted text
+   * otherwise; `text` for one inside a sentence or a `Details` line.
    * @default 'badge'
    */
-  variant?: 'badge' | 'text'
+  variant?: 'badge' | 'row' | 'text'
 }
 
 function StatusLabel({
@@ -32,22 +33,25 @@ function StatusLabel({
   variant = 'badge',
   ...props
 }: StatusLabelProps) {
+  const quiet = variant === 'row' && tone !== 'bad' && tone !== 'warning'
+  const badge = variant !== 'text' && !quiet
   return (
     <span
       data-slot='status-label'
       data-tone={tone}
-      data-variant={variant}
+      data-variant={badge ? 'badge' : 'text'}
       className={cn(
         'font-medium whitespace-nowrap',
-        variant === 'badge'
+        badge
           ? 'inline-flex h-fit w-fit items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-xs [&_svg]:size-3.5 [&_svg]:shrink-0'
           : 'text-sm',
-        statusToneClasses[tone],
+        statusToneClasses[quiet ? 'neutral' : tone],
+        quiet && 'font-normal',
         className,
       )}
       {...props}
     >
-      {variant === 'badge' &&
+      {badge &&
         (indicator ?? (
           <span aria-hidden className='size-1.5 shrink-0 rounded-full bg-current' />
         ))}

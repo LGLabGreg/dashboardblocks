@@ -20,7 +20,8 @@ interface PageHeader1Props extends BlockStateProps {
   /** Names the main action; `null` leaves the main action out. @default 'New order' */
   createLabel?: string | null
   /** Leave out to show the empty state. */
-  description?: string
+  /** `null` leaves it out, while the page loads too. */
+  description?: string | null
   /** Names the export action; `null` leaves it out. @default 'Export' */
   exportLabel?: string | null
   onCreate?: () => void
@@ -44,7 +45,7 @@ const PageHeader1 = (props: PageHeader1Props) => {
     status,
     title,
   } = props
-  const state = getBlockState(status, description)
+  const state = description === null ? undefined : getBlockState(status, description)
 
   return (
     <BlockStateProvider errorMessage={errorMessage} state={state}>

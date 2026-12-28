@@ -29,6 +29,8 @@ interface NumberFieldProps {
   currency?: string
   /** Names the minus button. @default 'Decrease' */
   decrementLabel?: string
+  /** How many decimals the value keeps. @default as many as `step` has, or the currency's cents */
+  decimals?: number
   disabled?: boolean
   /** The id of the form the field belongs to when it sits outside it, so Enter submits that form. */
   form?: string
@@ -68,6 +70,7 @@ function parse(text: string) {
 function NumberField({
   className,
   currency,
+  decimals: keptDecimals,
   decrementLabel = 'Decrease',
   disabled,
   incrementLabel = 'Increase',
@@ -84,7 +87,8 @@ function NumberField({
 }: NumberFieldProps) {
   const [text, setText] = useState<string | null>(null)
   const decimals =
-    currency && precision === 'exact' ? getCurrencyDigits(currency) : decimalsOf(step)
+    keptDecimals ??
+    (currency && precision === 'exact' ? getCurrencyDigits(currency) : decimalsOf(step))
 
   function format(next: number) {
     return formatNumber(next, {

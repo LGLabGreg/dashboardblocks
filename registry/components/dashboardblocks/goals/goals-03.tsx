@@ -51,7 +51,7 @@ import { cn } from '@/lib/utils'
 interface Goals3Props extends BlockStateProps {
   /** Daily values so far, oldest first. Leave out, or pass none, to show the empty state. */
   daily?: number[]
-  description: string
+  description?: string
   /** Day labels for the whole period, including days still to come. */
   days: string[]
   formatter?: (value: number) => string
@@ -65,7 +65,6 @@ const exampleProps: Goals3Props = {
   daily: Array.from({ length: 25 }, (_, day) =>
     Math.round(1_500 + day * 14 + Math.sin(day / 2.3) * 260 - (day % 7 > 4 ? 380 : 0)),
   ),
-  description: 'Revenue so far this month, and where the daily rate takes it.',
   days: SEPTEMBER,
   formatter: (value) => formatCurrency(value),
   target: 48_000,
@@ -119,7 +118,9 @@ const Goals3 = (props: Goals3Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <p className='text-muted-foreground text-sm'>{description}</p>
+                {description && (
+                  <p className='text-muted-foreground text-sm'>{description}</p>
+                )}
               </div>
               {!state && <PaceLabel className='mt-0.5' status={pace.status} />}
             </header>

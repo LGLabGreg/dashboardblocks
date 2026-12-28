@@ -89,9 +89,6 @@ const MetricList3 = (props: MetricList3Props) => {
   const { description, metrics = [], errorMessage, status, title } = props
   const state = getBlockState(status, metrics)
   const statuses = metrics.map((metric) => getTargetStatus(metric))
-  const met = statuses.filter((status) => status === 'met').length
-
-  const missed = statuses.filter((status) => status === 'missed').length
 
   return (
     <Card>
@@ -101,19 +98,7 @@ const MetricList3 = (props: MetricList3Props) => {
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
               <BlockReady className='text-sm'>
-                <p className='text-muted-foreground text-sm'>
-                  {description}{' '}
-                  <span className='tabular-nums'>
-                    {met} of {metrics.length}
-                  </span>{' '}
-                  on target
-                  {missed > 0 && (
-                    <>
-                      , <span className='tabular-nums'>{missed}</span> off it
-                    </>
-                  )}
-                  .
-                </p>
+                <p className='text-muted-foreground text-sm'>{description}</p>
               </BlockReady>
             </header>
             <BlockStateRows
@@ -151,6 +136,7 @@ const MetricList3 = (props: MetricList3Props) => {
                         </span>
                       </p>
                       <TargetStatusLabel
+                        variant='row'
                         className='col-start-2 row-start-1 justify-self-end text-xs @xl:col-start-4'
                         status={statuses[index]}
                       />

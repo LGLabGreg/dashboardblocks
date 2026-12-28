@@ -2,7 +2,6 @@
 
 import { ActivityTime } from '@/registry/components/dashboardblocks/activity-feed'
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -80,12 +79,6 @@ const exampleProps: Security3Props = {
   title: 'Active sessions',
 }
 
-const summarize = (sessions: Session[]) => {
-  const places = new Set(sessions.map((session) => session.location)).size
-  const devices = `${sessions.length} ${sessions.length === 1 ? 'device' : 'devices'} signed in`
-  return places > 1 ? `${devices}, from ${places} places.` : `${devices}.`
-}
-
 function SessionList(props: Security3Props) {
   const { now, onSignOut, timeZone, title } = props
   const state = useBlockState()
@@ -102,12 +95,8 @@ function SessionList(props: Security3Props) {
       <header className='flex flex-wrap items-start justify-between gap-3'>
         <div className='flex flex-col gap-0.5'>
           <h2 className='font-semibold tracking-tight'>{title}</h2>
-          {props.description ? (
+          {props.description && (
             <p className='text-muted-foreground text-sm'>{props.description}</p>
-          ) : (
-            <BlockReady className='text-sm'>
-              <p className='text-muted-foreground text-sm'>{summarize(sessions)}</p>
-            </BlockReady>
           )}
         </div>
         {!state && others.length > 0 && (

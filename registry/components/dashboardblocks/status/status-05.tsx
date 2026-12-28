@@ -180,7 +180,7 @@ const Status5 = (props: Status5Props) => {
                           </span>
                         </div>
                         <div className='flex shrink-0 items-center gap-4'>
-                          <StatusIndicator status={incident.severity} />
+                          <StatusIndicator status={incident.severity} variant='row' />
                           <span className='text-muted-foreground w-16 text-right text-sm tabular-nums'>
                             <span className='sr-only'>Lasted </span>
                             {incident.duration}

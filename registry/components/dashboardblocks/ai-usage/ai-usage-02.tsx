@@ -153,11 +153,6 @@ const AiUsage2 = (props: AiUsage2Props) => {
                         )}
                         <span className='text-sm tabular-nums'>
                           <span className='font-medium'>{formatUsd(feature.cost)}</span>
-                          <span className='text-muted-foreground ml-1.5 inline-block w-8 text-right text-xs'>
-                            {formatPercent(total > 0 ? feature.cost / total : 0, {
-                              maximumFractionDigits: 0,
-                            })}
-                          </span>
                         </span>
                       </div>
                       <TokenSplitBar tokens={feature.tokens} />

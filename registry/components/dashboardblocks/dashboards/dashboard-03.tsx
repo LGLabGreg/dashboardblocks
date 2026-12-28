@@ -216,17 +216,14 @@ function buildAnalyticsData({ device, preset }: Query, today: Date) {
     label: BROWSERS[index]?.label ?? 'Other',
     value,
   }))
-  const [first, second] = [...browserSegments].sort((a, b) => b.value - a.value)
 
   const pages = splitTotal(
     Math.round(now.visitors * TOP_PAGES.reduce((sum, page) => sum + page.share, 0)),
     TOP_PAGES.map((page) => page.share),
   ).map((visitors, index) => ({ path: TOP_PAGES[index].path, visitors }))
-  const pageVisits = pages.reduce((sum, page) => sum + page.visitors, 0)
 
   return {
     browsers: browserSegments,
-    browserSummary: `${first.label} and ${second.label} serve ${formatPercent((first.value + second.value) / now.visitors, { maximumFractionDigits: 0 })} of visitors.`,
     countries: splitTotal(
       now.visitors,
       COUNTRIES.map((country) => country.share),
@@ -246,7 +243,6 @@ function buildAnalyticsData({ device, preset }: Query, today: Date) {
       ],
     },
     pages,
-    pagesSummary: `${formatPercent(pages[0].visitors / pageVisits, { maximumFractionDigits: 0 })} of visits are to ${pages[0].path}.`,
     traffic: {
       summary: `${hourly ? 'The busiest hour was' : 'The busiest day was'} ${labelAt(peak)}, with ${formatNumber(current[peak].visitors)} visitors.`,
       data: current.map((item, index) => ({ ...item, label: labelAt(index) })),
@@ -306,7 +302,7 @@ const Dashboard3 = (props: Dashboard3Props) => {
             <ExportMenu disabled={status !== undefined || empty} onExport={() => {}} />
           </div>
           <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
-            <p className='text-muted-foreground min-w-0 leading-relaxed'>
+            <div className='text-muted-foreground min-w-0 leading-relaxed'>
               Showing{' '}
               <DateRangePicker
                 onValueChange={(preset) => update({ preset })}
@@ -318,7 +314,7 @@ const Dashboard3 = (props: Dashboard3Props) => {
                 , {formatDateRange(range)}, compared with{' '}
                 {formatDateRange(getPreviousRange(range))}.
               </span>
-            </p>
+            </div>
             <div className='flex flex-wrap items-center gap-2'>
               {query.device && (
                 <FilterChip
@@ -365,7 +361,7 @@ const Dashboard3 = (props: Dashboard3Props) => {
             errorMessage={errorMessage}
             status={status}
             activeUsers={empty ? undefined : 284}
-            description='Visitors in the last 5 minutes.'
+            description='Last 5 minutes.'
             pageViews={
               empty
                 ? []
@@ -397,7 +393,6 @@ const Dashboard3 = (props: Dashboard3Props) => {
               <Flow1
                 errorMessage={errorMessage}
                 status={status}
-                description='Sessions from each source, through the page they landed on, to how the visit ended.'
                 goal='signed-up'
                 links={empty ? [] : data.flow.links}
                 nodes={empty ? [] : data.flow.nodes}
@@ -407,7 +402,6 @@ const Dashboard3 = (props: Dashboard3Props) => {
             <Leaderboard1
               errorMessage={errorMessage}
               status={status}
-              description={status || empty ? '' : data.pagesSummary}
               pages={empty ? [] : data.pages}
               title='Top pages'
             />
@@ -422,7 +416,6 @@ const Dashboard3 = (props: Dashboard3Props) => {
             <Breakdown1
               errorMessage={errorMessage}
               status={status}
-              description={status || empty ? '' : data.browserSummary}
               formatter={(value) => formatNumber(value)}
               segments={empty ? [] : data.browsers}
               title='Browsers'

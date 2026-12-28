@@ -97,7 +97,7 @@ export function useAnimatedNumber(to: number, options: UseAnimatedNumberOptions 
       setIsAnimating(true)
 
       const tick = (currentTime: number) => {
-        const elapsed = currentTime - startTime
+        const elapsed = Math.max(0, currentTime - startTime)
         const progress = Math.min(elapsed / duration, 1)
         const easedProgress = easingFn(progress)
         const currentValue = startValue + (to - startValue) * easedProgress

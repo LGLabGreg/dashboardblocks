@@ -41,7 +41,7 @@ interface Security6Props extends BlockStateProps {
   connection?: SsoConnection
   /** @default 'disconnected' */
   connectionStatus?: ConnectionStatus
-  description: string
+  description?: string
   domains?: SsoDomain[]
   enforced?: boolean
   entityId: string
@@ -65,7 +65,6 @@ const exampleProps: Security6Props = {
     provider: 'Okta',
     signInUrl: 'https://acme.okta.com/app/acme_analytics/exk8f2m1q9/sso/saml',
   },
-  description: 'Let people sign in with your company’s identity provider over SAML.',
   domains: [
     { domain: 'acme.co', id: 'd1', txtRecord: 'acme-verify=5f2c9a71e3', verified: true },
     {
@@ -151,7 +150,7 @@ function SsoSettings(props: SsoSettingsProps) {
       <header className='flex items-start justify-between gap-3'>
         <div className='flex min-w-0 flex-col gap-0.5'>
           <h2 className='font-semibold tracking-tight'>{title}</h2>
-          <p className='text-muted-foreground text-sm'>{description}</p>
+          {description && <p className='text-muted-foreground text-sm'>{description}</p>}
         </div>
         <ConnectionStatusLabel className='mt-1' status={status} />
       </header>
@@ -281,7 +280,11 @@ function SsoSettings(props: SsoSettingsProps) {
                   {domain.domain}
                 </span>
                 {domain.verified ? (
-                  <ConnectionStatusLabel status='connected' label='Verified' />
+                  <ConnectionStatusLabel
+                    variant='row'
+                    status='connected'
+                    label='Verified'
+                  />
                 ) : (
                   <>
                     <ConnectionStatusLabel status='paused' label='Not verified' />
@@ -358,7 +361,9 @@ const Security6 = (props: Security6Props) => {
         <section className='@container flex flex-col gap-4'>
           <header className='flex flex-col gap-0.5'>
             <h2 className='font-semibold tracking-tight'>{title}</h2>
-            <p className='text-muted-foreground text-sm'>{description}</p>
+            {description && (
+              <p className='text-muted-foreground text-sm'>{description}</p>
+            )}
           </header>
           <BlockStateRows className='border-t' rows={4} />
         </section>

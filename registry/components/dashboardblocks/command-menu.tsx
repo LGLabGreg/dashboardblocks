@@ -109,7 +109,10 @@ function CommandMenu({
   // cmdk picks the first item only when the text changes, so results that arrive later, above
   // the item it picked, would leave Enter on that item.
   const first = results[0]?.items[0]?.id ?? ''
-  const [picked, setPicked] = useState({ first, value: first })
+  const [picked, setPicked] = useState<{ first: string; value: string | null }>({
+    first,
+    value: first,
+  })
   if (picked.first !== first) setPicked({ first, value: first })
   const empty =
     emptyMessage ??
@@ -136,7 +139,7 @@ function CommandMenu({
       <Command
         shouldFilter={false}
         className='max-h-[calc(66dvh-1rem)]'
-        value={picked.value}
+        value={picked.value ?? ''}
         onValueChange={(value) => setPicked({ first, value })}
       >
         <CommandInput value={query} onValueChange={setQuery} placeholder={placeholder} />
@@ -152,14 +155,14 @@ function CommandMenu({
             {panel}
           </div>
         )}
+        {loading ? (
+          <p role='status' className='text-muted-foreground py-6 text-center text-sm'>
+            Searching…
+          </p>
+        ) : (
+          panel === undefined && <CommandEmpty>{empty}</CommandEmpty>
+        )}
         <CommandList>
-          {loading ? (
-            <p role='status' className='text-muted-foreground py-6 text-center text-sm'>
-              Searching…
-            </p>
-          ) : (
-            panel === undefined && <CommandEmpty>{empty}</CommandEmpty>
-          )}
           {results.map((group) => (
             <CommandGroup key={group.heading} heading={group.heading}>
               {group.items.map((item) => (

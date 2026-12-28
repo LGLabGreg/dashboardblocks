@@ -122,7 +122,11 @@ const columns = columnHelper.columns([
   columnHelper.accessor('state', {
     cell: ({ getValue }) => {
       const state = STATE_CONFIG[getValue()]
-      return <StatusLabel tone={state.tone}>{state.label}</StatusLabel>
+      return (
+        <StatusLabel variant='row' tone={state.tone}>
+          {state.label}
+        </StatusLabel>
+      )
     },
     header: 'Status',
   }),

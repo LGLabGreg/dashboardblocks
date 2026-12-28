@@ -62,7 +62,7 @@ const chartTimeGridProps = {
   strokeOpacity: 0.5,
 } as const
 
-const chartValueAxisWidth = 48
+const chartValueAxisWidth = 56
 
 type ChartEdgeTickProps = Omit<ComponentProps<typeof Text>, 'children'> & {
   index?: number

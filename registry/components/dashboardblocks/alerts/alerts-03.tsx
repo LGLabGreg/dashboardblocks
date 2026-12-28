@@ -5,7 +5,6 @@ import {
   SeverityLabel,
 } from '@/registry/components/dashboardblocks/alerts'
 import {
-  BlockReady,
   BlockStateProvider,
   type BlockStateProps,
   getBlockState,
@@ -35,7 +34,6 @@ interface AlertRule {
 }
 
 interface Alerts3Props extends BlockStateProps {
-  /** Defaults to a sentence counting the active rules and the last one to fire. */
   description?: string
   now: Date
   onEnabledChange?: (id: string, enabled: boolean) => void
@@ -89,35 +87,30 @@ const exampleProps: Alerts3Props = {
   title: 'Alert rules',
 }
 
-const summarize = (rules: AlertRule[], active: number, now: Date) => {
-  const fired = rules
-    .filter((rule) => rule.lastTriggered)
-    .sort(
-      (a, b) => (b.lastTriggered?.getTime() ?? 0) - (a.lastTriggered?.getTime() ?? 0),
-    )[0]
-  const count = `${active} of ${rules.length} rules active.`
-  if (!fired?.lastTriggered) return count
-  return `${count} ${fired.name} fired last, ${formatRelativeTime(fired.lastTriggered, now)}.`
-}
-
 const Alerts3 = (props: Alerts3Props) => {
-  const { now, onEnabledChange, rules = [], errorMessage, status, title } = props
+  const {
+    description,
+    now,
+    onEnabledChange,
+    rules = [],
+    errorMessage,
+    status,
+    title,
+  } = props
   const [enabled, setEnabled] = useState<ReadonlyMap<string, boolean>>(() => new Map())
   const state = getBlockState(status, rules)
   const isEnabled = (rule: AlertRule) => enabled.get(rule.id) ?? rule.enabled
-  const active = rules.filter(isEnabled).length
-  const { description = summarize(rules, active, now) } = props
 
   return (
     <BlockStateProvider errorMessage={errorMessage} state={state}>
       <section className='@container/data-table flex flex-col gap-3'>
         <header className='flex flex-col gap-0.5'>
           <h2 className='font-semibold tracking-tight'>{title}</h2>
-          <BlockReady className='text-sm'>
+          {description && (
             <p aria-live='polite' className='text-muted-foreground text-sm'>
               {description}
             </p>
-          </BlockReady>
+          )}
         </header>
         <DataTable caption={title}>
           <DataTableHeader>
@@ -143,7 +136,7 @@ const Alerts3 = (props: Alerts3Props) => {
                       </span>
                     </DataTableCell>
                     <DataTableCell>
-                      <SeverityLabel severity={rule.severity} />
+                      <SeverityLabel variant='row' severity={rule.severity} />
                     </DataTableCell>
                     <DataTableCell className='text-muted-foreground whitespace-nowrap'>
                       {rule.channels.join(', ')}

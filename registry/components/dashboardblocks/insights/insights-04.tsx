@@ -116,7 +116,11 @@ const Insights4 = (props: Insights4Props) => {
               <ol className='flex flex-col divide-y border-y'>
                 {takeaways.map((takeaway, index) => (
                   <li key={index} className='flex flex-col gap-1 py-3'>
-                    <InsightLabel className='text-xs' kind={takeaway.kind} />
+                    <InsightLabel
+                      className='text-xs'
+                      kind={takeaway.kind}
+                      variant='row'
+                    />
                     <InsightText segments={takeaway.segments} />
                   </li>
                 ))}

@@ -37,14 +37,19 @@ import { cn } from '@/lib/utils'
 interface AppShell1Props {
   /** Shown across the top of every page, under the header, such as a notice that something needs fixing. */
   banner?: ReactNode
+  /** Leave empty for a page with no trail: the header then draws none. */
   breadcrumbs: Crumb[]
   children?: ReactNode
+  /** Where the workspace's name leads, such as the first page, while there's one workspace and no `onCreateWorkspace`. Leave out for a menu of workspaces. */
+  homeHref?: string
   /** Leave out to hide the notifications button. */
   notificationCount?: number
   /** Adds "New workspace" to the workspace switcher. */
   onCreateWorkspace?: () => void
   onNotificationsClick?: () => void
+  /** Leave out to hide the search button. */
   onSearch?: () => void
+  /** Leave out to hide Sign out. */
   onSignOut?: () => void
   /** Opens another workspace. Leave out to switch in the shell only. */
   onWorkspaceChange?: (id: string) => void
@@ -73,6 +78,8 @@ interface AppShell1Panel extends Omit<PanelButtonProps, 'className'> {
 const exampleProps: AppShell1Props = {
   breadcrumbs: [{ href: '#', label: 'Store' }, { label: 'Orders' }],
   notificationCount: 3,
+  onSearch: () => {},
+  onSignOut: () => {},
   pathname: '/orders',
   sections: [
     {
@@ -248,11 +255,12 @@ const AppShell1 = (props: AppShell1Props) => {
     banner,
     breadcrumbs,
     children,
+    homeHref,
     notificationCount,
     onCreateWorkspace,
     onNotificationsClick = () => {},
-    onSearch = () => {},
-    onSignOut = () => {},
+    onSearch,
+    onSignOut,
     onWorkspaceChange,
     panel,
     pathname,
@@ -268,10 +276,11 @@ const AppShell1 = (props: AppShell1Props) => {
   const [chosen, setChosen] = useState(workspaces[0]?.id ?? '')
 
   return (
-    <SidebarProvider>
+    <SidebarProvider className='print:[&_[data-slot=sidebar]]:hidden'>
       <Sidebar>
         <SidebarHeader>
           <WorkspaceSwitcher
+            href={homeHref}
             onCreate={onCreateWorkspace}
             onValueChange={onWorkspaceChange ?? setChosen}
             value={workspaceId ?? chosen}
@@ -300,11 +309,15 @@ const AppShell1 = (props: AppShell1Props) => {
       <SidebarInset className='min-w-0'>
         <AppHeader>
           <SidebarTrigger className='-ml-1' />
-          <Separator
-            orientation='vertical'
-            className='mr-2 data-vertical:h-4 data-vertical:self-auto'
-          />
-          <AppBreadcrumbs items={breadcrumbs} />
+          {breadcrumbs.length > 0 && (
+            <>
+              <Separator
+                orientation='vertical'
+                className='mr-2 data-vertical:h-4 data-vertical:self-auto'
+              />
+              <AppBreadcrumbs items={breadcrumbs} />
+            </>
+          )}
           <div className='ml-auto flex items-center gap-2'>
             {panel && (
               <PanelButton
@@ -315,7 +328,9 @@ const AppShell1 = (props: AppShell1Props) => {
                 shortcut={panel.shortcut}
               />
             )}
-            <SearchButton onOpen={onSearch} placeholder={searchPlaceholder} />
+            {onSearch && (
+              <SearchButton onOpen={onSearch} placeholder={searchPlaceholder} />
+            )}
             {notificationCount !== undefined && (
               <NotificationsButton
                 count={notificationCount}
@@ -325,7 +340,7 @@ const AppShell1 = (props: AppShell1Props) => {
           </div>
         </AppHeader>
         {banner}
-        <div className='flex flex-1 flex-col gap-4 p-4 md:p-6'>
+        <div className='flex flex-1 flex-col gap-4 p-4 md:p-6 print:block print:p-0'>
           {children ?? <PagePlaceholder />}
         </div>
       </SidebarInset>

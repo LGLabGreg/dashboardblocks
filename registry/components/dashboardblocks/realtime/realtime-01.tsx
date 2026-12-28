@@ -42,7 +42,7 @@ const seed = createRandom(7)
 
 const exampleProps: Realtime1Props = {
   activeUsers: 1_284,
-  description: 'People on the site in the last 5 minutes, and the pages they are on.',
+  description: 'Last 5 minutes.',
   pageViews: Array.from({ length: 60 }, () => Math.round(28 + seed() * 34)),
   pages: [
     { path: '/pricing', users: 312 },

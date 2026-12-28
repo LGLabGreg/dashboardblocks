@@ -113,7 +113,6 @@ function ChecklistSteps(props: ChecklistStepsProps) {
   })
   const [announcement, setAnnouncement] = useState('')
   const progress = getChecklistProgress(steps)
-  const nextStep = getNextStep(steps)
 
   const toggle = (stepId: string) => {
     setExpanded((current) => {
@@ -145,7 +144,7 @@ function ChecklistSteps(props: ChecklistStepsProps) {
       <header className='flex flex-col gap-0.5'>
         <h2 className='font-semibold tracking-tight'>{title}</h2>
         <p className='text-muted-foreground text-sm'>
-          {describeChecklistProgress(progress)}.{nextStep && ` Next: ${nextStep.title}.`}
+          {describeChecklistProgress(progress)}.
         </p>
       </header>
       <div

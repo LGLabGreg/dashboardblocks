@@ -125,23 +125,21 @@ const Settings2 = (props: Settings2Props) => {
     now,
     onRevoke,
     staleAfterDays = 90,
+    description,
     errorMessage,
     status,
     title,
   } = props
   const id = useId()
   const [keys, setKeys] = useState(props.keys ?? [])
-  const unused = keys.filter(
-    (key) => daysBetween(key.lastUsedAt ?? key.createdAt, now) >= staleAfterDays,
-  ).length
-  const description =
-    props.description ??
-    `${keys.length} ${keys.length === 1 ? 'key' : 'keys'} can call the API${unused > 0 ? `, ${unused} unused for ${staleAfterDays} days or more` : ''}. Treat them like passwords.`
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
   const [nameError, setNameError] = useState<string | null>(null)
   const [scope, setScope] = useState<KeyScope>('read')
-  const [revealed, setRevealed] = useState<{ name: string; secret: string } | null>(null)
+  const [revealed, setRevealed] = useState<{
+    name: string
+    secret: string
+  } | null>(null)
   const createButton = useRef<HTMLButtonElement>(null)
   const nameInput = useRef<HTMLInputElement>(null)
   const revealedPanel = useRef<HTMLDivElement>(null)

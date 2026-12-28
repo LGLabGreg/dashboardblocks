@@ -22,7 +22,7 @@ interface RetentionMilestone {
 }
 
 interface Retention3Props extends BlockStateProps {
-  description: string
+  description?: string
   /** Leave out, or pass none, to show the empty state. */
   milestones?: RetentionMilestone[]
   /** How many milestones to sketch while loading. @default 3 */
@@ -61,7 +61,9 @@ const Retention3 = (props: Retention3Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <p className='text-muted-foreground text-sm'>{description}</p>
+              {description && (
+                <p className='text-muted-foreground text-sm'>{description}</p>
+              )}
             </header>
             {state === 'loading' && (
               <ul aria-hidden className='flex flex-col gap-4 border-t pt-4'>

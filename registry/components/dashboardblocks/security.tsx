@@ -3,6 +3,7 @@
 import {
   StatusLabel,
   type StatusTone,
+  type StatusLabelProps,
 } from '@/registry/components/dashboardblocks/status-label'
 import { IconPlaceholder } from '@/registry/icons/icon-placeholder'
 
@@ -75,14 +76,16 @@ function CheckResultLabel({
   className,
   label,
   result,
+  variant,
 }: {
   className?: string
   label?: string
   result: CheckResult
+  variant?: StatusLabelProps['variant']
 }) {
   const config = checkResultConfig[result]
   return (
-    <StatusLabel className={className} tone={config.tone}>
+    <StatusLabel variant={variant} className={className} tone={config.tone}>
       {label ?? config.label}
     </StatusLabel>
   )

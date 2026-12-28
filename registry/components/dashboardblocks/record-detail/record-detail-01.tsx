@@ -247,7 +247,7 @@ const RecordDetail1 = (props: RecordDetail1Props) => {
                         {order.date}
                       </DataTableCell>
                       <DataTableCell>
-                        <StatusLabel tone={ORDER_TONE[order.status]}>
+                        <StatusLabel variant='row' tone={ORDER_TONE[order.status]}>
                           {order.status}
                         </StatusLabel>
                       </DataTableCell>

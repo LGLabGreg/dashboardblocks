@@ -51,7 +51,7 @@ interface Billing5Props extends BlockStateProps {
 
 const exampleProps: Billing5Props = {
   current: { interval: 'month', planId: 'growth', seats: 12 },
-  description: 'Pick a plan and the number of seats. Upgrades start today.',
+  description: 'Upgrades start today.',
   now: new Date(Date.UTC(2026, 8, 26, 12, 0)),
   periodStart: new Date(Date.UTC(2026, 8, 14)),
   plans: [

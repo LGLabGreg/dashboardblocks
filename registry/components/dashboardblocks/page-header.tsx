@@ -90,7 +90,7 @@ function PageHeaderHeading({
           {badge}
         </div>
         {description && (
-          <p className='text-muted-foreground text-sm text-pretty'>{description}</p>
+          <div className='text-muted-foreground text-sm text-pretty'>{description}</div>
         )}
       </div>
     </div>

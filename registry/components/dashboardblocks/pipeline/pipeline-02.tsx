@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   BlockStateText,
@@ -16,11 +15,7 @@ import {
   DataTableListItem,
   DataTableRowLink,
 } from '@/registry/components/dashboardblocks/table'
-import {
-  formatCurrency,
-  formatNumber,
-  formatPercent,
-} from '@/registry/lib/dashboardblocks/format'
+import { formatCurrency, formatNumber } from '@/registry/lib/dashboardblocks/format'
 import { type ReactNode, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -109,6 +104,7 @@ const MEASURES: { label: string; value: Measure }[] = [
 const Pipeline2 = (props: Pipeline2Props) => {
   const {
     action,
+    description,
     errorMessage,
     icon,
     largest = [],
@@ -123,17 +119,6 @@ const Pipeline2 = (props: Pipeline2Props) => {
 
   const totalCount = stages.reduce((sum, stage) => sum + stage.count, 0)
   const totalValue = stages.reduce((sum, stage) => sum + stage.value, 0)
-  const total = measure === 'value' ? totalValue : totalCount
-  const biggest = stages.reduce<StageTotal | undefined>(
-    (best, stage) => (best && best.value >= stage.value ? best : stage),
-    undefined,
-  )
-  const last = stages[stages.length - 1]
-  const {
-    description = biggest && last
-      ? `${biggest.label} holds the most value; ${formatCurrency(last.value, { compact: true })} is in ${last.label}, the last stage before closing.`
-      : `No open ${noun}.`,
-  } = props
 
   return (
     <BlockStateProvider errorMessage={errorMessage} state={state}>
@@ -144,9 +129,9 @@ const Pipeline2 = (props: Pipeline2Props) => {
             <header className='flex flex-wrap items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <BlockReady className='text-sm'>
+                {description && (
                   <p className='text-muted-foreground text-sm'>{description}</p>
-                </BlockReady>
+                )}
               </div>
               <div className='flex items-center gap-2'>
                 <ButtonGroup aria-label='Size stages by'>
@@ -199,7 +184,6 @@ const Pipeline2 = (props: Pipeline2Props) => {
                 />
                 <ol className='grid grid-cols-2 gap-x-4 gap-y-3 @md:grid-cols-3 @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:grid-cols-none'>
                   {stages.map((stage, index) => {
-                    const amount = measure === 'value' ? stage.value : stage.count
                     return (
                       <li key={stage.label} className='flex min-w-0 flex-col gap-0.5'>
                         <span className='flex items-center gap-1.5 text-xs font-medium'>
@@ -211,12 +195,6 @@ const Pipeline2 = (props: Pipeline2Props) => {
                             }}
                           />
                           <span className='truncate'>{stage.label}</span>
-                          <span className='text-muted-foreground ml-auto font-normal tabular-nums'>
-                            {formatPercent(total > 0 ? amount / total : 0, {
-                              maximumFractionDigits: 0,
-                            })}
-                            <span className='sr-only'> of {measure}</span>
-                          </span>
                         </span>
                         <span className='pl-3.5 text-sm tabular-nums'>
                           {formatCurrency(stage.value, { compact: true })}

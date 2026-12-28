@@ -27,7 +27,6 @@ interface Review {
 }
 
 interface Feedback3Props extends BlockStateProps {
-  description: string
   /** Pass a fixed date, so the block renders the same on the server and in the browser. */
   now: Date
   /** Newest first. Leave out, or pass none, to show the empty state. */
@@ -39,7 +38,6 @@ const NOW = new Date(Date.UTC(2026, 8, 26, 12))
 const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000)
 
 const exampleProps: Feedback3Props = {
-  description: 'The latest from every source, newest first.',
   now: NOW,
   reviews: [
     {
@@ -83,7 +81,7 @@ const exampleProps: Feedback3Props = {
 }
 
 const Feedback3 = (props: Feedback3Props) => {
-  const { description, now, reviews = [], errorMessage, status, title } = props
+  const { now, reviews = [], errorMessage, status, title } = props
   const state = getBlockState(status, reviews)
   const needsReply = reviews.filter(
     (review) => review.rating <= 2 && !review.replied,
@@ -97,7 +95,6 @@ const Feedback3 = (props: Feedback3Props) => {
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
               <p className='text-muted-foreground text-sm'>
-                {description}{' '}
                 <BlockReady>
                   {needsReply === 0
                     ? 'Every low rating has a reply.'
@@ -124,6 +121,7 @@ const Feedback3 = (props: Feedback3Props) => {
                         <StarRating className='[&_svg]:size-3.5' value={review.rating} />
                         {review.rating <= 2 && (
                           <StatusLabel
+                            variant='row'
                             className='text-xs'
                             tone={review.replied ? 'neutral' : 'warning'}
                           >

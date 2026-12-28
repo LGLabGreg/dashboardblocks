@@ -104,7 +104,7 @@ function LiveNumber({
     let frame = 0
     const began = performance.now()
     const step = (time: number) => {
-      const t = length > 0 ? Math.min(1, (time - began) / length) : 1
+      const t = length > 0 ? Math.min(1, Math.max(0, time - began) / length) : 1
       const eased = 1 - (1 - t) ** 3
       const current = start + (value - start) * eased
       from.current = current

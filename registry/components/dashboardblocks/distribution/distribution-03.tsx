@@ -34,7 +34,7 @@ interface Distribution3Props extends BlockStateProps {
 }
 
 const exampleProps: Distribution3Props = {
-  description: 'The value of every order placed in the last 7 days.',
+  description: 'Last 7 days.',
   formatter: (value) => formatCurrency(value),
   title: 'Order value',
   unit: 'orders',

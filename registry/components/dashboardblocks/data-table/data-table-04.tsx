@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   type BlockStateProps,
   getBlockState,
@@ -31,7 +30,6 @@ interface ServiceRow {
 }
 
 interface DataTable4Props extends BlockStateProps {
-  /** Defaults to a sentence naming the services with issues. */
   description?: string
   /** An error rate above this, in percent, shows in red. @default 1 */
   errorRateLimit?: number
@@ -108,17 +106,6 @@ const STATUS_RANK: Record<StatusLevel, number> = {
   unknown: 0,
 }
 
-const AFFECTED: StatusLevel[] = ['degraded', 'partial', 'major']
-
-const summarize = (rows: ServiceRow[]) => {
-  const affected = rows
-    .filter((row) => AFFECTED.includes(row.status))
-    .sort((a, b) => STATUS_RANK[b.status] - STATUS_RANK[a.status])
-  const worst = affected[0]
-  if (!worst) return `All ${rows.length} services are running normally.`
-  return `${affected.length} of ${rows.length} services with issues; ${worst.name} is failing ${formatPercent(worst.errorRate / 100)} of requests.`
-}
-
 const overLimit = 'font-medium text-red-700 dark:text-red-400'
 
 const noRows: ServiceRow[] = []
@@ -142,7 +129,11 @@ const getColumns = (latencyLimit: number, errorRateLimit: number) =>
     columnHelper.accessor((row) => STATUS_RANK[row.status], {
       cell: ({ row }) => {
         const status = STATUS[row.original.status]
-        return <StatusLabel tone={status.tone}>{status.label}</StatusLabel>
+        return (
+          <StatusLabel variant='row' tone={status.tone}>
+            {status.label}
+          </StatusLabel>
+        )
       },
       header: 'Status',
       id: 'status',
@@ -175,6 +166,7 @@ const getColumns = (latencyLimit: number, errorRateLimit: number) =>
 
 const DataTable4 = (props: DataTable4Props) => {
   const {
+    description,
     errorRateLimit = 1,
     latencyLimit = 500,
     rows = noRows,
@@ -182,7 +174,6 @@ const DataTable4 = (props: DataTable4Props) => {
     status,
     title,
   } = props
-  const { description = summarize(rows) } = props
   const columns = useMemo(
     () => getColumns(latencyLimit, errorRateLimit),
     [latencyLimit, errorRateLimit],
@@ -199,13 +190,13 @@ const DataTable4 = (props: DataTable4Props) => {
         <header className='flex items-start justify-between gap-3'>
           <div className='flex min-w-0 flex-col gap-0.5'>
             <h2 className='font-semibold tracking-tight'>{title}</h2>
-            <BlockReady className='text-sm'>
+            {description && (
               <p className='text-muted-foreground text-sm'>{description}</p>
-            </BlockReady>
+            )}
           </div>
         </header>
         <DataTableContent
-          caption={`${title}: ${description}`}
+          caption={description ? `${title}: ${description}` : title}
           loadingRows={6}
           table={table}
         />

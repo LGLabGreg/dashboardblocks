@@ -11,7 +11,6 @@ import {
 import {
   BreakdownBar,
   BreakdownTable,
-  getTotal,
 } from '@/registry/components/dashboardblocks/breakdown'
 import { ChartPlaceholder } from '@/registry/components/dashboardblocks/chart'
 import {
@@ -51,6 +50,7 @@ const Inventory3 = (props: Inventory3Props) => {
     annualCogs,
     counts = noCounts,
     currency = 'USD',
+    description,
     errorMessage,
     status,
     title,
@@ -62,15 +62,10 @@ const Inventory3 = (props: Inventory3Props) => {
     label: stockStatusConfig[stock].label,
     value: counts[stock],
   }))
-  const total = getTotal(segments)
-  const reorder = counts.low + counts.out
   const turnover =
     annualCogs !== undefined && value !== undefined && value > 0
       ? annualCogs / value
       : null
-  const {
-    description = `${formatNumber(total)} SKUs across every warehouse; ${formatNumber(reorder)} of them are low or out and need ordering.`,
-  } = props
 
   return (
     <BlockStateProvider errorMessage={errorMessage} state={state}>
@@ -79,9 +74,9 @@ const Inventory3 = (props: Inventory3Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
             <div className='flex flex-col gap-1 border-t pt-4'>
               <p className='text-4xl font-light tracking-tight tabular-nums'>
@@ -118,7 +113,7 @@ const Inventory3 = (props: Inventory3Props) => {
               <>
                 <BreakdownBar segments={segments} />
                 <BreakdownTable
-                  caption={`${title}: ${description}`}
+                  caption={description ? `${title}: ${description}` : title}
                   labels={['Status', 'SKUs', 'Share']}
                   segments={segments}
                 />

@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -50,6 +49,7 @@ const exampleProps: Comparison3Props = {
 
 const Comparison3 = (props: Comparison3Props) => {
   const {
+    description,
     formatter = (value) => formatNumber(value, { maximumFractionDigits: 0 }),
     segments = [],
     errorMessage,
@@ -64,19 +64,6 @@ const Comparison3 = (props: Comparison3Props) => {
   const net = rows.reduce((sum, row) => sum + row.difference, 0)
   const before = rows.reduce((sum, row) => sum + row.previous, 0)
   const signed = (value: number) => formatSigned(value, formatter)
-  const gain = rows[0]
-  const drop = rows[rows.length - 1]
-  const sentences = [
-    gain &&
-      gain.difference > 0 &&
-      `${gain.label} added the most, ${signed(gain.difference)}.`,
-    drop &&
-      drop.difference < 0 &&
-      `${drop.label} fell the most, ${signed(drop.difference)}.`,
-  ].filter(Boolean)
-  const {
-    description = sentences.length > 0 ? sentences.join(' ') : 'No segment changed.',
-  } = props
 
   return (
     <Card>
@@ -85,9 +72,9 @@ const Comparison3 = (props: Comparison3Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
             <div className='flex flex-col gap-1 border-t pt-4'>
               <span className='text-muted-foreground text-sm'>Net change</span>

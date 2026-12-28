@@ -81,7 +81,7 @@ const exampleProps: ChartPanel2Props = {
       visitors,
     }
   }),
-  description: 'Sep 17 to 30, by day. Pick a metric to chart it.',
+  description: 'Sep 17 to 30, by day.',
   metrics: [
     { key: 'visitors', label: 'Visitors', previous: 21_635, value: 24_318 },
     { key: 'pageviews', label: 'Page views', previous: 75_119, value: 81_204 },

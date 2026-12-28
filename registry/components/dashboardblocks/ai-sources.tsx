@@ -1,7 +1,11 @@
 'use client'
 
 import type { AISource } from '@/registry/components/dashboardblocks/ai-message'
-import { isPlainClick, useLinkNavigate } from '@/registry/components/dashboardblocks/link'
+import {
+  isPlainClick,
+  useLinkHref,
+  useLinkNavigate,
+} from '@/registry/components/dashboardblocks/link'
 import type { ReactNode } from 'react'
 
 /**
@@ -18,11 +22,12 @@ function AILink({
   href: string
 }) {
   const navigate = useLinkNavigate()
+  const to = useLinkHref(href)
   const external = /^https?:/i.test(href)
   const inApp = /^[/?#]/.test(href)
   return (
     <a
-      href={href}
+      href={to}
       onClick={(event) => {
         if (!inApp || !navigate || event.defaultPrevented || !isPlainClick(event)) return
         event.preventDefault()

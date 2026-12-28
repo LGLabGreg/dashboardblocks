@@ -13,7 +13,7 @@ function ValueChange({ className, from, to, ...props }: ValueChangeProps) {
       <span className='sr-only'>from </span>
       <span className='text-muted-foreground line-through decoration-1'>{from}</span>{' '}
       <span className='whitespace-nowrap'>
-        <span aria-hidden className='text-muted-foreground'>
+        <span aria-hidden className='text-muted-foreground inline-block rtl:-scale-x-100'>
           →
         </span>
         <span className='sr-only'>to</span> <span className='font-medium'>{to}</span>

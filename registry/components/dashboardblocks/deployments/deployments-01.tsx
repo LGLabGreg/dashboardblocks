@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -10,7 +9,6 @@ import {
 import {
   type DeployStatus,
   DeployStatusLabel,
-  deployStatusConfig,
   formatDuration,
   shortSha,
 } from '@/registry/components/dashboardblocks/deployments'
@@ -36,7 +34,6 @@ interface Deployment {
 interface Deployments1Props extends BlockStateProps {
   /** Leave out, or pass none, to show the empty state. */
   deployments?: Deployment[]
-  /** Defaults to a sentence counting the deploys and any that need a look. */
   description?: string
   /** Pass a fixed date, so the block renders the same on the server and in the browser. */
   now: Date
@@ -108,33 +105,8 @@ const exampleProps: Deployments1Props = {
   title: 'Deployments',
 }
 
-const summarize = (deployments: Deployment[], now: Date) => {
-  if (deployments.length === 0) return 'Nothing deployed yet.'
-  const oldest = Math.min(
-    ...deployments.map((deployment) => deployment.startedAt.getTime()),
-  )
-  const hours = Math.max(1, Math.ceil((now.getTime() - oldest) / 3_600_000))
-  const span =
-    hours <= 48
-      ? `${hours} ${hours === 1 ? 'hour' : 'hours'}`
-      : `${Math.ceil(hours / 24)} days`
-  const count = `${deployments.length} ${deployments.length === 1 ? 'deploy' : 'deploys'} in the last ${span}.`
-  const notable = (['running', 'failed', 'rolled-back'] as const)
-    .map((status) => {
-      const matching = deployments.filter(
-        (deployment) => deployment.status === status,
-      ).length
-      return matching > 0
-        ? `${matching} ${deployStatusConfig[status].label.toLowerCase()}`
-        : null
-    })
-    .filter(Boolean)
-  return notable.length > 0 ? `${count} ${notable.join(', ')}.` : `${count} All ready.`
-}
-
 const Deployments1 = (props: Deployments1Props) => {
-  const { deployments = [], now, errorMessage, status, title } = props
-  const { description = summarize(deployments, now) } = props
+  const { description, deployments = [], now, errorMessage, status, title } = props
 
   return (
     <Card>
@@ -146,9 +118,9 @@ const Deployments1 = (props: Deployments1Props) => {
           <section className='@container flex flex-col gap-3'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
             <div className='border-t'>
               <BlockStateRows rows={5} />
@@ -173,6 +145,7 @@ const Deployments1 = (props: Deployments1Props) => {
                             {deployment.message}
                           </span>
                           <DeployStatusLabel
+                            variant='row'
                             className='shrink-0'
                             status={deployment.status}
                           />

@@ -29,7 +29,6 @@ interface Deployments3Props extends BlockStateProps {
   comparison?: string
   /** Leave out to show the empty state. */
   current?: DoraInput
-  /** Defaults to a sentence counting the elite metrics and naming any that got worse. */
   description?: string
   previous?: DoraInput
   title: string
@@ -105,31 +104,16 @@ const METRICS: DoraMetric[] = [
   },
 ]
 
-const summarize = (current: DoraInput, previous: DoraInput | undefined) => {
-  const levels = getDoraLevels(current)
-  const elite = METRICS.filter((metric) => levels[metric.key] === 'elite').length
-  const worse = previous
-    ? METRICS.filter((metric) => {
-        const change = current[metric.key] - previous[metric.key]
-        return metric.goodDirection === 'up' ? change < 0 : change > 0
-      })
-    : []
-  const lead = `Elite on ${elite} of the ${METRICS.length} DORA metrics.`
-  if (worse.length === 0) return lead
-  const names = worse.map((metric) => metric.label.toLowerCase()).join(' and ')
-  return `${lead} ${names.charAt(0).toUpperCase()}${names.slice(1)} got worse.`
-}
-
 const Deployments3 = (props: Deployments3Props) => {
   const {
     comparison = 'the period before',
     current,
+    description,
     previous,
     errorMessage,
     status,
     title,
   } = props
-  const { description = current ? summarize(current, previous) : undefined } = props
   const levels = current ? getDoraLevels(current) : undefined
 
   return (
@@ -142,9 +126,9 @@ const Deployments3 = (props: Deployments3Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
             <StatGroup className='grid-cols-1 @md:grid-cols-2 @3xl:grid-cols-4'>
               {METRICS.map((metric) => {

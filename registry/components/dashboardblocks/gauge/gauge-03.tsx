@@ -150,6 +150,7 @@ const Gauge3 = (props: Gauge3Props) => {
                       <span className='text-sm font-medium'>{resource.label}</span>
                       {band && (
                         <GaugeToneLabel
+                          variant='row'
                           className='text-xs'
                           label={band.label}
                           tone={band.tone}

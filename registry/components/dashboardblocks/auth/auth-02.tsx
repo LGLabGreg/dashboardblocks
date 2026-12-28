@@ -135,16 +135,6 @@ const Auth2 = (props: Auth2Props) => {
         description={
           <>
             Signed in as <span className='text-foreground font-medium'>{email}</span>.
-            {ready && (
-              <>
-                {' '}
-                You’re in {workspaces.length}{' '}
-                {workspaces.length === 1 ? 'workspace' : 'workspaces'}
-                {invites.length > 0 &&
-                  `, with ${invites.length} ${invites.length === 1 ? 'invite' : 'invites'} waiting`}
-                .
-              </>
-            )}
           </>
         }
       >

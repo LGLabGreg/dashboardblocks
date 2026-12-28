@@ -10,7 +10,11 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
+import { cn } from '@/lib/utils'
+
 interface SelectOption<V extends string = string> {
+  /** Shown muted after the label, in the menu only, such as how long an end time makes a meeting. */
+  detail?: string
   disabled?: boolean
   /** Shown before the label, in the menu and once picked, such as a country's flag. */
   icon?: ReactNode
@@ -40,13 +44,20 @@ interface OptionSelectProps<V extends string = string> {
 }
 
 function OptionLabel({ option }: { option: SelectOption }) {
-  if (!option.icon) return option.label
+  if (!option.icon && !option.detail) return option.label
   return (
     <span className='flex min-w-0 items-center gap-2'>
       {option.icon}
       <span className='truncate'>{option.label}</span>
+      {option.detail && (
+        <span className='text-muted-foreground shrink-0'>{option.detail}</span>
+      )}
     </span>
   )
+}
+
+function PickedLabel({ option }: { option: SelectOption }) {
+  return <OptionLabel option={{ ...option, detail: undefined }} />
 }
 
 function OptionSelect<V extends string>({
@@ -75,10 +86,12 @@ function OptionSelect<V extends string>({
     >
       <SelectTrigger {...props}>
         <SelectValue placeholder={placeholder}>
-          {picked?.icon ? <OptionLabel option={picked} /> : undefined}
+          {picked?.icon || picked?.detail ? <PickedLabel option={picked} /> : undefined}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent
+        className={cn(options.some((option) => option.detail) && 'min-w-52')}
+      >
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
             <OptionLabel option={option} />

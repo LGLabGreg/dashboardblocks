@@ -411,13 +411,16 @@ type AppTheme = 'dark' | 'light' | 'system'
 
 interface ThemeChoice {
   onValueChange: (theme: AppTheme) => void
+  /** Offers System beside Light and Dark. Without it, `value` is the theme on screen, such as `resolvedTheme` from next-themes. @default true */
+  system?: boolean
   /** `system` follows the device's setting. */
   value: AppTheme
 }
 
 interface UserMenuProps {
   links: UserMenuLink[]
-  onSignOut: () => void
+  /** Leave out to hide Sign out. */
+  onSignOut?: () => void
   /** Adds a Light, Dark and System choice, such as `useTheme()` from next-themes. */
   theme?: ThemeChoice
   user: AppUser
@@ -468,21 +471,26 @@ const themes: { icon: ReactNode; label: string; value: AppTheme }[] = [
   },
 ]
 
-function themeIndex(value: AppTheme) {
+function getThemes({ system = true }: ThemeChoice) {
+  return system ? themes : themes.filter((theme) => theme.value !== 'system')
+}
+
+function themeIndex(choice: ThemeChoice) {
   return Math.max(
     0,
-    themes.findIndex((theme) => theme.value === value),
+    getThemes(choice).findIndex((theme) => theme.value === choice.value),
   )
 }
 
-function pickedTheme(target: EventTarget | null, value: AppTheme) {
+function pickedTheme(target: EventTarget | null, choice: ThemeChoice) {
+  const offered = getThemes(choice)
   const picked =
     target instanceof Element
       ? target.closest<HTMLElement>('[data-app-theme]')?.dataset.appTheme
       : undefined
   return (
-    themes.find((theme) => theme.value === picked)?.value ??
-    themes[(themeIndex(value) + 1) % themes.length].value
+    offered.find((theme) => theme.value === picked)?.value ??
+    offered[(themeIndex(choice) + 1) % offered.length].value
   )
 }
 
@@ -496,8 +504,9 @@ function themeIconStyle(index: number, position: number) {
   }
 }
 
-function ThemeSwitch({ value }: { value: AppTheme }) {
-  const index = themeIndex(value)
+function ThemeSwitch({ choice }: { choice: ThemeChoice }) {
+  const offered = getThemes(choice)
+  const index = themeIndex(choice)
   const thumbRef = useRef<HTMLSpanElement>(null)
   const shown = useRef(index)
 
@@ -530,11 +539,8 @@ function ThemeSwitch({ value }: { value: AppTheme }) {
   }, [index])
 
   return (
-    <span
-      aria-hidden
-      className='bg-muted relative ml-auto grid grid-cols-3 rounded-md p-0.5'
-    >
-      {themes.map((theme) => (
+    <span aria-hidden className='bg-muted relative ml-auto flex rounded-md p-0.5'>
+      {offered.map((theme) => (
         <span
           key={theme.value}
           data-app-theme={theme.value}
@@ -545,11 +551,11 @@ function ThemeSwitch({ value }: { value: AppTheme }) {
       ))}
       <span
         ref={thumbRef}
-        data-app-theme={value}
+        data-app-theme={offered[index].value}
         className='bg-background text-foreground dark:ring-input absolute inset-y-0.5 left-0.5 w-7 rounded-sm shadow-sm dark:ring-1'
         style={{ transform: `translateX(${index * 100}%)` }}
       >
-        {themes.map((theme, position) => (
+        {offered.map((theme, position) => (
           <span
             key={theme.value}
             className='absolute inset-0 flex items-center justify-center'
@@ -596,9 +602,9 @@ function UserMenuItems({
           <UserSummary user={user} />
         </DropdownMenuLabel>
       </DropdownMenuGroup>
-      <DropdownMenuSeparator />
       {links.length > 0 && (
         <>
+          <DropdownMenuSeparator />
           <DropdownMenuGroup>
             {links.map((link) => (
               <DropdownMenuItem
@@ -610,17 +616,15 @@ function UserMenuItems({
               </DropdownMenuItem>
             ))}
           </DropdownMenuGroup>
-          <DropdownMenuSeparator />
         </>
       )}
       {theme && (
         <>
+          <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem
               closeOnClick={false}
-              onClick={(event) =>
-                theme.onValueChange(pickedTheme(event.target, theme.value))
-              }
+              onClick={(event) => theme.onValueChange(pickedTheme(event.target, theme))}
             >
               <IconPlaceholder
                 lucide='SunMoonIcon'
@@ -630,23 +634,27 @@ function UserMenuItems({
                 remixicon='RiContrast2Line'
               />
               Theme
-              <span className='sr-only'>: {themes[themeIndex(theme.value)].label}</span>
-              <ThemeSwitch value={theme.value} />
+              <span className='sr-only'>: {themes[themeIndex(theme)].label}</span>
+              <ThemeSwitch choice={theme} />
             </DropdownMenuItem>
           </DropdownMenuGroup>
-          <DropdownMenuSeparator />
         </>
       )}
-      <DropdownMenuItem onClick={onSignOut}>
-        <IconPlaceholder
-          lucide='LogOutIcon'
-          tabler='IconLogout'
-          hugeicons='Logout01Icon'
-          phosphor='SignOutIcon'
-          remixicon='RiLogoutBoxLine'
-        />
-        Sign out
-      </DropdownMenuItem>
+      {onSignOut && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={onSignOut}>
+            <IconPlaceholder
+              lucide='LogOutIcon'
+              tabler='IconLogout'
+              hugeicons='Logout01Icon'
+              phosphor='SignOutIcon'
+              remixicon='RiLogoutBoxLine'
+            />
+            Sign out
+          </DropdownMenuItem>
+        </>
+      )}
     </>
   )
 }
@@ -658,6 +666,21 @@ function SidebarUserMenu({
   const { isMobile } = useSidebar()
   const closeMobile = useCloseMobileSidebar()
   const railTooltip = useRailTooltip()
+  const hasMenu = props.links.length > 0 || props.theme || props.onSignOut
+  if (!hasMenu)
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem
+          className={cn(
+            'flex items-center gap-2 p-2 group-data-[collapsible=icon]:p-0',
+            className,
+          )}
+        >
+          <UserAvatar user={props.user} />
+          <UserSummary user={props.user} />
+        </SidebarMenuItem>
+      </SidebarMenu>
+    )
   return (
     <TooltipProvider>
       <SidebarMenu>
@@ -728,7 +751,7 @@ function AppHeader({ children, className }: AppHeaderProps) {
   return (
     <header
       className={cn(
-        'bg-background sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b px-4 [html:has(&)]:scroll-pt-14',
+        'bg-background sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b px-4 print:hidden [html:has(&)]:scroll-pt-14',
         className,
       )}
     >
@@ -752,13 +775,12 @@ function AppBreadcrumbs({ className, items }: { className?: string; items: Crumb
           return (
             <Fragment key={`${item.label}-${index}`}>
               <BreadcrumbItem
-                className={cn(
-                  'min-w-0',
-                  last ? 'max-w-full shrink-0' : 'hidden md:inline-flex',
-                )}
+                className={last ? 'min-w-0' : 'hidden min-w-8 shrink-99 md:inline-flex'}
               >
                 {last ? (
-                  <BreadcrumbPage className='truncate'>{item.label}</BreadcrumbPage>
+                  <BreadcrumbPage className='truncate' title={item.label}>
+                    {item.label}
+                  </BreadcrumbPage>
                 ) : item.href ? (
                   <BreadcrumbLink
                     className='truncate'
@@ -819,7 +841,7 @@ const searchCollapsed = {
     label: 'max-lg:sr-only',
   },
   sm: {
-    button: 'max-sm:aspect-square max-sm:px-0 sm:w-56 sm:justify-start',
+    button: 'max-sm:aspect-square max-sm:px-0 sm:w-40 sm:justify-start lg:w-56',
     key: 'max-sm:hidden',
     label: 'max-sm:sr-only',
   },

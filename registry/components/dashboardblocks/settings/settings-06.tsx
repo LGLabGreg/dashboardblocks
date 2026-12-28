@@ -40,7 +40,7 @@ interface DangerAction {
 
 interface Settings6Props {
   actions: DangerAction[]
-  description: string
+  description?: string
   /** Why the actions are off, shown under the description when the block gets no `onAction`: `Only Sofia Rossi, the owner, can do either.` */
   lockedMessage?: string
   /**
@@ -85,7 +85,6 @@ const exampleProps: Settings6Props = {
       label: 'Delete workspace',
     },
   ],
-  description: 'Actions that affect everyone in the workspace.',
   title: 'Danger zone',
   workspace: 'acme-analytics',
 }
@@ -178,7 +177,7 @@ const Settings6 = (props: Settings6Props) => {
         >
           {title}
         </h2>
-        <p className='text-muted-foreground text-sm'>{description}</p>
+        {description && <p className='text-muted-foreground text-sm'>{description}</p>}
         {locked && lockedMessage && <LockedNote>{lockedMessage}</LockedNote>}
       </header>
       <ul className='flex flex-col divide-y border-t'>

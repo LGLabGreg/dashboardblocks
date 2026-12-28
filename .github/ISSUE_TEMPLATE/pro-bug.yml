@@ -29,7 +29,7 @@ body:
       options:
         - Base UI
         - Radix UI
-        - React Aria
+        - UI SDK (beta)
     validations:
       required: true
   - type: input

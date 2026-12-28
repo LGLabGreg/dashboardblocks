@@ -318,6 +318,12 @@ interface SaveBarProps {
   className?: string
   isDirty: boolean
   isSubmitting: boolean
+  /** Asks before someone leaves with changes unsaved, in place of Discard and Save. Pass it once they try to. */
+  leaving?: {
+    onLeave: () => void
+    /** `refocused` is false when what had focus before is gone, such as a link in a menu, so focus still needs a place. */
+    onStay: (refocused: boolean) => void
+  }
   /** @default 'You have unsaved changes' */
   message?: ReactNode
   onDiscard: () => void
@@ -325,31 +331,103 @@ interface SaveBarProps {
   saveLabel?: string
 }
 
+const SAVE_BAR =
+  'bg-popover text-popover-foreground animate-in fade-in slide-in-from-bottom-2 sticky bottom-4 z-10 mx-auto flex w-full max-w-xl items-center justify-between gap-3 rounded-xl p-2 pl-4 shadow-lg ring-1 ring-foreground/10'
+
+function LeaveBar({
+  className,
+  onLeave,
+  onStay,
+}: {
+  className?: string
+  onLeave: () => void
+  /** `refocused` is false when what had focus before has gone. */
+  onStay: (refocused: boolean) => void
+}) {
+  const stay = useRef<HTMLButtonElement>(null)
+  const before = useRef<Element | null>(null)
+  const focused = useRef(false)
+  useEffect(() => {
+    if (focused.current) return
+    focused.current = true
+    before.current = document.activeElement
+    stay.current?.focus()
+  }, [])
+  const keepEditing = () => {
+    const last = before.current
+    const kept = last instanceof HTMLElement && last.isConnected && last !== document.body
+    if (kept) last.focus()
+    onStay(kept)
+  }
+  const escape = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    event.stopPropagation()
+    keepEditing()
+  }
+  return (
+    <div
+      role='group'
+      aria-label='Leave without saving?'
+      data-floating-bar
+      data-key-scope
+      className={cn(SAVE_BAR, className)}
+    >
+      <p className='text-sm font-medium'>Leave without saving?</p>
+      <div className='flex gap-2'>
+        {/* No icon: confirms leaving, beside Keep editing */}
+        <Button type='button' variant='ghost' onClick={onLeave} onKeyDown={escape}>
+          Leave
+        </Button>
+        <Button ref={stay} type='button' onClick={keepEditing} onKeyDown={escape}>
+          Keep editing
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 function SaveBar({
   className,
   isDirty,
   isSubmitting,
+  leaving,
   message = 'You have unsaved changes',
   onDiscard,
   saveLabel = 'Save changes',
 }: SaveBarProps) {
+  const saveButton = useRef<HTMLButtonElement>(null)
+  const focusSave = useRef(false)
+  useEffect(() => {
+    if (!focusSave.current || leaving) return
+    focusSave.current = false
+    saveButton.current?.focus()
+  }, [leaving])
   if (!isDirty && !isSubmitting) return null
+  if (leaving && !isSubmitting)
+    return (
+      <LeaveBar
+        className={className}
+        onLeave={leaving.onLeave}
+        onStay={(refocused) => {
+          focusSave.current = !refocused
+          leaving.onStay(refocused)
+        }}
+      />
+    )
   return (
     <div
       role='region'
       aria-label='Unsaved changes'
       data-floating-bar
-      className={cn(
-        'bg-popover text-popover-foreground animate-in fade-in slide-in-from-bottom-2 sticky bottom-4 z-10 mx-auto flex w-full max-w-xl items-center justify-between gap-3 rounded-xl p-2 pl-4 shadow-lg ring-1 ring-foreground/10',
-        className,
-      )}
+      className={cn(SAVE_BAR, className)}
     >
       <p className='text-sm'>{message}</p>
       <div className='flex gap-2'>
         <Button type='button' variant='ghost' disabled={isSubmitting} onClick={onDiscard}>
           Discard
         </Button>
-        <Button type='submit' disabled={isSubmitting}>
+        <Button ref={saveButton} type='submit' disabled={isSubmitting}>
           {isSubmitting ? 'Saving' : saveLabel}
         </Button>
       </div>

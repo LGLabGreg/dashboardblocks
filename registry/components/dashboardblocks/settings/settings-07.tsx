@@ -61,7 +61,7 @@ interface TimeZoneOption {
 }
 
 interface Settings7Props extends BlockStateProps {
-  description: string
+  description?: string
   /** Called with the chosen image, or `null` when the photo is removed. Leave out to hide Upload photo. */
   onAvatarChange?: (file: File | null) => void
   /** Resolve to field errors to refuse the change. */
@@ -75,7 +75,6 @@ interface Settings7Props extends BlockStateProps {
 type ProfileValues = Omit<Profile, 'avatar'> & { avatar: string }
 
 const exampleProps: Settings7Props = {
-  description: 'How you appear to others in the workspace, and how the app looks to you.',
   onAvatarChange: () => {},
   profile: {
     avatar: '/images/avatar-05.webp',
@@ -223,10 +222,7 @@ function Settings7Content(props: Settings7Props & { profile: Profile }) {
     <>
       <form method='post' noValidate onSubmit={(event) => void save(event)}>
         <div className='flex flex-col gap-6'>
-          <FormSection
-            title='Your details'
-            description='Your photo, name and email address.'
-          >
+          <FormSection title='Your details'>
             <FieldGroup>
               <div className='flex items-center gap-4'>
                 <PersonAvatar
@@ -322,10 +318,7 @@ function Settings7Content(props: Settings7Props & { profile: Profile }) {
               </Field>
             </FieldGroup>
           </FormSection>
-          <FormSection
-            title='Preferences'
-            description='Your time zone, and how the app looks.'
-          >
+          <FormSection title='Preferences'>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor={form.getId('timeZone')}>Time zone</FieldLabel>
@@ -334,9 +327,6 @@ function Settings7Content(props: Settings7Props & { profile: Profile }) {
                   options={timeZones}
                   {...form.select('timeZone')}
                 />
-                <FieldDescription>
-                  Used for dates in dashboards, reports and email digests.
-                </FieldDescription>
               </Field>
               <fieldset className='flex flex-col gap-3'>
                 <legend className='mb-3 text-sm font-medium'>Theme</legend>
@@ -404,7 +394,7 @@ const Settings7 = (props: Settings7Props) => {
       <section className='@container flex flex-col gap-3'>
         <header className='flex flex-col gap-0.5'>
           <h2 className='font-semibold tracking-tight'>{title}</h2>
-          <p className='text-muted-foreground text-sm'>{description}</p>
+          {description && <p className='text-muted-foreground text-sm'>{description}</p>}
         </header>
         {ready ? (
           <Settings7Content {...props} profile={profile} />

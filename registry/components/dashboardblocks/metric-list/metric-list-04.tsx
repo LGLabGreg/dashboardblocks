@@ -90,7 +90,7 @@ const fromHistory = (history: number[]) => ({
 
 const exampleProps: MetricList4Props = {
   comparison: '30 days ago',
-  description: 'Daily over the last 30 days. Pick a metric to chart it.',
+  description: 'Daily over the last 30 days.',
   labels: Array.from({ length: 30 }, (_, day) =>
     formatDate(new Date(NOW - (29 - day) * 86_400_000), 'day'),
   ),

@@ -52,7 +52,7 @@ interface ChartPanel1Props extends BlockStateProps {
   currentLabel?: string
   /** Leave out, or pass none, to show the empty state. */
   data?: PeriodPoint[]
-  description: string
+  description?: string
   formatter?: ChartValueFormatter
   previousLabel?: string
   /** @default true */
@@ -72,7 +72,6 @@ const exampleProps: ChartPanel1Props = {
       3700 + day * 18 + Math.sin(day / 2.8 + 1) * 360 - (day % 7 > 4 ? 480 : 0),
     ),
   })),
-  description: 'Daily revenue in September, against the 30 days before.',
   formatter: (value) => formatCurrency(value),
   previousLabel: 'Previous 30 days',
   title: 'Revenue',
@@ -106,7 +105,9 @@ const ChartPanel1 = (props: ChartPanel1Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <p className='text-muted-foreground text-sm'>{description}</p>
+              {description && (
+                <p className='text-muted-foreground text-sm'>{description}</p>
+              )}
             </header>
             <div className='flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-t pt-4'>
               <div className='flex flex-col gap-1'>
@@ -196,7 +197,7 @@ const ChartPanel1 = (props: ChartPanel1Props) => {
               </ResponsiveContainer>
             </ChartPanelFigure>
             <ChartPanelTable
-              caption={`${title}: ${description}`}
+              caption={description ? `${title}: ${description}` : title}
               columns={[
                 { key: 'label', label: 'Day' },
                 { format: formatter, key: 'current', label: currentLabel },

@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -131,8 +130,6 @@ const Comments1 = (props: Comments1Props) => {
   }
   const state = getBlockState(status, comments)
   const composerRef = useRef<HTMLDivElement>(null)
-  const open = comments.filter((comment) => !comment.resolved).length
-  const resolved = comments.length - open
 
   async function post(body: string, parentId?: string) {
     await onSubmit(body, { parentId })
@@ -161,12 +158,6 @@ const Comments1 = (props: Comments1Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
-                <p className='text-muted-foreground text-sm'>
-                  {open} open {open === 1 ? 'thread' : 'threads'} in the discussion
-                  {resolved > 0 && `, ${resolved} resolved`}.
-                </p>
-              </BlockReady>
             </header>
             <div className='flex flex-col divide-y border-t'>
               <BlockStateRows className='pb-4' rows={4} />

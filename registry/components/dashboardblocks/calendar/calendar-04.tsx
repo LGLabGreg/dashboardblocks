@@ -2,7 +2,6 @@
 
 import {
   BlockStateProvider,
-  BlockStateText,
   type BlockStateProps,
   getBlockState,
 } from '@/registry/components/dashboardblocks/block-state'
@@ -302,11 +301,9 @@ const Calendar4 = (props: Calendar4Props) => {
         <CalendarToolbar
           title={formatDate(day, 'weekday-long-day')}
           description={
-            state ? (
-              <BlockStateText />
-            ) : (
-              `${dayBookings.length} ${dayBookings.length === 1 ? 'booking' : 'bookings'} across ${rooms.length} rooms.${isToday ? ` ${freeNow} ${freeNow === 1 ? 'room is' : 'rooms are'} free right now.` : ''}`
-            )
+            !state && isToday
+              ? `${freeNow} ${freeNow === 1 ? 'room is' : 'rooms are'} free right now.`
+              : undefined
           }
           onToday={() => showDay(today)}
           onPrevious={() => showDay(addDays(day, -1))}

@@ -195,7 +195,11 @@ const columns = columnHelper.columns([
   columnHelper.accessor('status', {
     cell: ({ getValue }) => {
       const status = STATUS_CONFIG[getValue()]
-      return <StatusLabel tone={status.tone}>{status.label}</StatusLabel>
+      return (
+        <StatusLabel variant='row' tone={status.tone}>
+          {status.label}
+        </StatusLabel>
+      )
     },
     enableGlobalFilter: false,
     enableSorting: false,

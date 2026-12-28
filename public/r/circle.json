@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "circle",
+  "title": "Circle",
+  "description": "Geometry for round charts: a point on a circle, an arc between two angles, and the angle a pointer is at, in degrees clockwise from the top.",
+  "files": [
+    {
+      "path": "registry/lib/dashboardblocks/circle.ts",
+      "content": "const round = (value: number) => Math.round(value * 100) / 100\n\n/** A point on a circle in a square whose middle is `center`, in degrees clockwise from the top. */\nfunction circlePoint(center: number, radius: number, degrees: number) {\n  const radians = (degrees * Math.PI) / 180\n  return {\n    x: round(center + radius * Math.sin(radians)),\n    y: round(center - radius * Math.cos(radians)),\n  }\n}\n\n/** The path of an arc running clockwise between two angles. */\nfunction circleArc(center: number, radius: number, from: number, to: number) {\n  const start = circlePoint(center, radius, from)\n  const end = circlePoint(center, radius, to)\n  const large = (to - from + 360) % 360 > 180 ? 1 : 0\n  return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${large} 1 ${end.x} ${end.y}`\n}\n\n/** The angle from the middle to a point `x` right of it and `y` below it, from 0 up to 360. */\nfunction circleDegrees(x: number, y: number) {\n  return ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360\n}\n\nexport { circleArc, circleDegrees, circlePoint }\n",
+      "type": "registry:lib",
+      "target": "@lib/dashboardblocks/circle.ts"
+    }
+  ],
+  "type": "registry:lib"
+}

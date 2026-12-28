@@ -25,7 +25,7 @@ import { Card, CardContent } from '@/components/ui/card'
 interface Billing1Props extends BlockStateProps {
   /** @default 'USD' */
   currency?: string
-  description: string
+  description?: string
   /** Leave out to show the empty state. */
   movement?: MrrMovementInput
   title: string
@@ -65,7 +65,9 @@ const Billing1 = (props: Billing1Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <p className='text-muted-foreground text-sm'>{description}</p>
+              {description && (
+                <p className='text-muted-foreground text-sm'>{description}</p>
+              )}
             </header>
             <dl className='grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-4 @lg:grid-cols-3 @lg:items-start'>
               <div className='col-span-2 flex flex-col gap-1 @lg:col-span-1'>
@@ -119,14 +121,14 @@ const Billing1 = (props: Billing1Props) => {
               <MrrWaterfall
                 className='h-64'
                 formatter={(value) => formatCurrency(value, { compact: true, currency })}
-                label={`${title}: ${description}`}
+                label={description ? `${title}: ${description}` : title}
                 steps={steps}
                 tooltipFormatter={format}
               />
             )}
             {!state && (
               <ChartPanelTable
-                caption={`${title}: ${description}`}
+                caption={description ? `${title}: ${description}` : title}
                 columns={[
                   { key: 'label', label: 'Step' },
                   { key: 'change', label: 'Change' },

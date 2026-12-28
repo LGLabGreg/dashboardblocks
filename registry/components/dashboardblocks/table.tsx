@@ -135,6 +135,10 @@ const OPEN_ROW =
 const ROW_HOST =
   'has-data-[slot=data-table-row-trigger]:not-data-highlighted:not-data-open:hover:bg-muted/50 has-data-[slot=data-table-row-trigger]:relative has-data-[slot=data-table-row-trigger]:[&_:is(a,button,input,select,textarea,[role=checkbox],[role=radiogroup]):not([data-slot=data-table-row-trigger])]:relative has-data-[slot=data-table-row-trigger]:[&_:is(a,button,input,select,textarea,[role=checkbox],[role=radiogroup]):not([data-slot=data-table-row-trigger])]:z-10 transition-colors'
 
+// Muted text is 4.34:1 on `bg-muted`, under WCAG AA, so it darkens on a row filled with it.
+const READABLE_ON_MUTED =
+  'data-highlighted:[&_.text-muted-foreground]:text-foreground/70 data-[open=quiet]:[&_.text-muted-foreground]:text-foreground/70'
+
 function DataTableRow({ className, highlighted, ...props }: DataTableRowProps) {
   return (
     <tr
@@ -144,6 +148,7 @@ function DataTableRow({ className, highlighted, ...props }: DataTableRowProps) {
         'group/data-table-row data-[state=selected]:bg-muted/50 data-highlighted:bg-muted border-b last:border-b-0',
         ROW_HOST,
         OPEN_ROW,
+        READABLE_ON_MUTED,
         className,
       )}
       {...props}
@@ -160,6 +165,7 @@ function DataTableListItem({ className, ...props }: ComponentProps<'li'>) {
         'data-[state=selected]:bg-muted/50 px-[var(--data-table-inset,0.75rem)]',
         ROW_HOST,
         OPEN_ITEM,
+        READABLE_ON_MUTED,
         className,
       )}
       {...props}
@@ -386,8 +392,12 @@ interface DataTableStateRowsProps {
   detail?: boolean
   /** What the empty row says, such as `Nobody matches these conditions.` */
   emptyMessage?: string
+  /** Keeps each bar inside its column, for a table whose heads set their widths, so no column moves when the rows arrive. */
+  fit?: boolean
   /** How many rows to sketch while loading. @default 5 */
   rows?: number
+  /** Leaves an empty cell before the `columns`, for a table whose rows start with a tick box. */
+  selectable?: boolean
 }
 
 function DataTableStateRows({
@@ -395,7 +405,9 @@ function DataTableStateRows({
   columns,
   detail = false,
   emptyMessage,
+  fit = false,
   rows = 5,
+  selectable = false,
 }: DataTableStateRowsProps) {
   const state = useBlockState()
   if (!state) return null
@@ -413,12 +425,14 @@ function DataTableStateRows({
   }
 
   if (columns) {
+    const bar = fit ? 'w-0 min-w-full' : undefined
     return Array.from({ length: rows }, (_, index) => (
       <DataTableRow key={index} aria-hidden={index > 0 || undefined}>
+        {selectable && <DataTableCell />}
         {columns.map((align, column) =>
           column === 0 ? (
             <DataTableCell key={column}>
-              <span className='flex flex-col'>
+              <span className={cn('flex flex-col', bar)}>
                 {index === 0 && <span className='sr-only'>Loading</span>}
                 <span className='text-sm'>
                   <SkeletonText className='w-32' />
@@ -432,7 +446,9 @@ function DataTableStateRows({
             </DataTableCell>
           ) : (
             <DataTableCell key={column} align={align}>
-              <SkeletonText className='w-14' />
+              <span className={cn('inline-block', bar)}>
+                <SkeletonText className='w-14' />
+              </span>
             </DataTableCell>
           ),
         )}

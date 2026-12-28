@@ -60,7 +60,7 @@ interface StackSeries {
 interface ChartPanel3Props extends BlockStateProps {
   /** Leave out, or pass no months, to show the empty state. */
   data?: Array<Record<string, number | string> & { label: string }>
-  description: string
+  description?: string
   /** Writes the headline, the tooltip, the latest bar's label and the table. The axis stays compact (`12K`). @default whole numbers */
   format?: (value: number) => string
   /** What one bar is, heading the first column of the table screen readers get. @default 'Month' */
@@ -104,7 +104,6 @@ const exampleProps: ChartPanel3Props = {
     { enterprise: 116, free: 786, label: 'Aug', pro: 318 },
     { enterprise: 132, free: 834, label: 'Sep', pro: 347 },
   ],
-  description: 'New accounts each month over the last 12 months, by plan.',
   series: [
     { color: 'var(--color-chart-2)', key: 'free', label: 'Free' },
     { color: 'var(--color-chart-3)', key: 'pro', label: 'Pro' },
@@ -161,7 +160,9 @@ const ChartPanel3 = (props: ChartPanel3Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <p className='text-muted-foreground text-sm'>{description}</p>
+              {description && (
+                <p className='text-muted-foreground text-sm'>{description}</p>
+              )}
             </header>
             <div className='flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-t pt-4'>
               <div className='flex flex-col gap-1'>
@@ -294,7 +295,7 @@ const ChartPanel3 = (props: ChartPanel3Props) => {
               </ResponsiveContainer>
             </ChartPanelFigure>
             <ChartPanelTable
-              caption={`${title}: ${description}`}
+              caption={description ? `${title}: ${description}` : title}
               columns={[
                 { key: 'label', label: periodLabel },
                 ...series.map((item) => ({ format, key: item.key, label: item.label })),

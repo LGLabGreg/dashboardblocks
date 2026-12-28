@@ -385,7 +385,7 @@
       "name": "link",
       "type": "registry:component",
       "title": "Link",
-      "description": "A link provider that makes every primitive render your router's link, for client-side navigation, with plain anchors as the default.",
+      "description": "A link provider that makes every primitive render your router's link, for client-side navigation, with plain anchors as the default, and puts a base path before app paths.",
       "registryDependencies": [
         "@dashboardblocks/link"
       ]
@@ -667,6 +667,24 @@
       "description": "Runs a request and reads a throw as a refusal that says to check the connection, since a refusal resolves.",
       "registryDependencies": [
         "@dashboardblocks/attempt"
+      ]
+    },
+    {
+      "name": "circle",
+      "type": "registry:lib",
+      "title": "Circle",
+      "description": "Geometry for round charts: a point on a circle, an arc between two angles, and the angle a pointer is at, in degrees clockwise from the top.",
+      "registryDependencies": [
+        "@dashboardblocks/circle"
+      ]
+    },
+    {
+      "name": "round-to-total",
+      "type": "registry:lib",
+      "title": "Round To Total",
+      "description": "Rounds a list of values to whole numbers that still add up to a total, such as shares that make 100%.",
+      "registryDependencies": [
+        "@dashboardblocks/round-to-total"
       ]
     },
     {

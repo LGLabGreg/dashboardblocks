@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -15,7 +14,7 @@ import {
   LeaderboardValue,
 } from '@/registry/components/dashboardblocks/leaderboard'
 import { useReveal } from '@/registry/hooks/use-reveal'
-import { formatNumber, formatPercent } from '@/registry/lib/dashboardblocks/format'
+import { formatNumber } from '@/registry/lib/dashboardblocks/format'
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Card, CardContent } from '@/components/ui/card'
@@ -32,7 +31,6 @@ interface Contributor {
 interface Leaderboard3Props extends BlockStateProps {
   /** Leave out, or pass none, to show the empty state. */
   contributors?: Contributor[]
-  /** Defaults to a sentence about the winner's lead. */
   description?: string
   title: string
   unit: string
@@ -78,16 +76,6 @@ function getInitials(name: string) {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join('')
-}
-
-function summarize(contributors: Contributor[], unit: string) {
-  const [first, second] = contributors
-  if (!first) return `No ${unit} yet.`
-  const total = contributors.reduce((sum, contributor) => sum + contributor.value, 0)
-  const share = formatPercent(first.value / (total || 1), { maximumFractionDigits: 0 })
-  return second
-    ? `${first.name} leads with ${formatNumber(first.value)} ${unit}, ${formatNumber(first.value - second.value)} more than ${second.name} and ${share} of the team's ${formatNumber(total)}.`
-    : `${first.name} leads with ${formatNumber(first.value)} ${unit}.`
 }
 
 interface PodiumProps {
@@ -171,9 +159,8 @@ function Podium({ top, unit }: PodiumProps) {
 }
 
 const Leaderboard3 = (props: Leaderboard3Props) => {
-  const { contributors = [], errorMessage, status, title, unit } = props
+  const { description, contributors = [], errorMessage, status, title, unit } = props
   const state = getBlockState(status, contributors)
-  const { description = summarize(contributors, unit) } = props
   const top = contributors.slice(0, 3)
   const rest = contributors.slice(3)
 
@@ -184,9 +171,9 @@ const Leaderboard3 = (props: Leaderboard3Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
             <BlockStateRows className='border-t' rows={6} />
             {!state && <Podium top={top} unit={unit} />}

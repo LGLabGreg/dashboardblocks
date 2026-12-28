@@ -33,7 +33,7 @@ interface SecurityCheck {
 interface Security4Props extends BlockStateProps {
   /** Leave out, or pass none, to show the empty state. */
   checks?: SecurityCheck[]
-  description: string
+  description?: string
   title: string
 }
 
@@ -78,7 +78,6 @@ const exampleProps: Security4Props = {
       result: 'pass',
     },
   ],
-  description: 'Workspace settings checked against recommended practice.',
   title: 'Security posture',
 }
 
@@ -110,7 +109,9 @@ const Security4 = (props: Security4Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <p className='text-muted-foreground text-sm'>{description}</p>
+                {description && (
+                  <p className='text-muted-foreground text-sm'>{description}</p>
+                )}
               </div>
               {!state && band && (
                 <GaugeToneLabel className='mt-0.5' label={band.label} tone={band.tone} />
@@ -162,7 +163,7 @@ const Security4 = (props: Security4Props) => {
                         {check.detail}
                       </span>
                     </div>
-                    <CheckResultLabel result={check.result} />
+                    <CheckResultLabel variant='row' result={check.result} />
                   </li>
                 ))}
               </ul>

@@ -557,7 +557,7 @@ const Dashboard5 = (props: Dashboard5Props) => {
             <ExportMenu disabled={status !== undefined || empty} onExport={() => {}} />
           </div>
           <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
-            <p className='text-muted-foreground min-w-0 leading-relaxed'>
+            <div className='text-muted-foreground min-w-0 leading-relaxed'>
               Showing{' '}
               <DateRangePicker
                 onValueChange={(preset) => update({ preset })}
@@ -569,7 +569,7 @@ const Dashboard5 = (props: Dashboard5Props) => {
                 , {formatDateRange(range)}, compared with{' '}
                 {formatDateRange(getPreviousRange(range))}.
               </span>
-            </p>
+            </div>
             <div className='flex flex-wrap items-center gap-2'>
               {query.service && (
                 <FilterChip
@@ -601,7 +601,7 @@ const Dashboard5 = (props: Dashboard5Props) => {
           <Realtime2
             errorMessage={errorMessage}
             status={status}
-            description='Requests per second across every service, over the last 5 minutes.'
+            description='Every service, last 5 minutes.'
             samples={empty ? [] : THROUGHPUT}
             title='Throughput'
           />
@@ -634,7 +634,6 @@ const Dashboard5 = (props: Dashboard5Props) => {
                     : 'the day before'
                 }
                 data={empty ? [] : data.latency}
-                description='Half of all requests finish within p50, and all but the slowest 1% within p99.'
                 formatter={ms}
                 headline='p95'
                 labelHeading={displayedQuery.preset === 'today' ? 'Hour' : 'Day'}

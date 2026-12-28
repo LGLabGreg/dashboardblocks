@@ -199,7 +199,7 @@ const Billing3 = (props: Billing3Props) => {
                       </DataTableCell>
                       <DataTableCell align='end'>{money(invoice.amount)}</DataTableCell>
                       <DataTableCell>
-                        <InvoiceStatusLabel status={invoice.status} />
+                        <InvoiceStatusLabel variant='row' status={invoice.status} />
                       </DataTableCell>
                       {onDownload && (
                         <DataTableCell align='end'>

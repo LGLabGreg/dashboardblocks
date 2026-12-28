@@ -21,14 +21,13 @@ import { formatNumber } from '@/registry/lib/dashboardblocks/format'
 import { Card, CardContent } from '@/components/ui/card'
 
 interface Funnel3Props extends BlockStateProps {
-  description: string
+  description?: string
   /** Leave out, or pass none, to show the empty state. */
   stages?: FunnelStage[]
   title: string
 }
 
 const exampleProps: Funnel3Props = {
-  description: 'New workspaces completing each setup step.',
   stages: [
     { label: 'Created workspace', value: 3_640 },
     { label: 'Invited a teammate', value: 2_510 },
@@ -53,7 +52,9 @@ const Funnel3 = (props: Funnel3Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <p className='text-muted-foreground text-sm'>{description}</p>
+              {description && (
+                <p className='text-muted-foreground text-sm'>{description}</p>
+              )}
             </header>
             <dl className='flex flex-col gap-1 border-t pt-4'>
               <dt className='text-muted-foreground text-sm'>Finish every step</dt>

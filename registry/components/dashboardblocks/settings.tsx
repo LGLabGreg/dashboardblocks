@@ -3,6 +3,7 @@
 import {
   StatusLabel,
   type StatusTone,
+  type StatusLabelProps,
 } from '@/registry/components/dashboardblocks/status-label'
 import { IconPlaceholder } from '@/registry/icons/icon-placeholder'
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react'
@@ -231,14 +232,21 @@ function ConnectionStatusLabel({
   className,
   label,
   status,
+  variant,
 }: {
   className?: string
   label?: string
   status: ConnectionStatus
+  variant?: StatusLabelProps['variant']
 }) {
   const config = connectionStatusConfig[status]
   return (
-    <StatusLabel tone={config.tone} className={className} indicator={config.icon}>
+    <StatusLabel
+      variant={variant}
+      tone={config.tone}
+      className={className}
+      indicator={config.icon}
+    >
       {label ?? config.label}
     </StatusLabel>
   )
@@ -279,7 +287,7 @@ function ConnectionRow({
       <div className='flex min-w-0 flex-1 basis-48 flex-col gap-0.5'>
         <span className='flex flex-wrap items-baseline gap-x-2'>
           <span className='min-w-0 text-sm font-medium'>{name}</span>
-          <ConnectionStatusLabel label={statusLabel} status={status} />
+          <ConnectionStatusLabel variant='row' label={statusLabel} status={status} />
         </span>
         {description && (
           <div className='text-muted-foreground in-data-open:text-foreground/70 text-sm text-pretty'>
@@ -288,7 +296,9 @@ function ConnectionRow({
         )}
         {children}
       </div>
-      {actions && <div className='flex shrink-0 flex-wrap gap-2'>{actions}</div>}
+      {actions && (
+        <div className='flex max-w-full shrink-0 flex-wrap gap-2'>{actions}</div>
+      )}
     </div>
   )
 }

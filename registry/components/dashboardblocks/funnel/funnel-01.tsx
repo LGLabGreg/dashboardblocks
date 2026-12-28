@@ -34,7 +34,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
 interface Funnel1Props extends BlockStateProps {
-  description: string
+  description?: string
   /** Where the chart opens in full, such as the explorer it was saved from. */
   link?: { href: string; label: string }
   /** Leave out, or pass none, to show the empty state. */
@@ -43,7 +43,7 @@ interface Funnel1Props extends BlockStateProps {
 }
 
 const exampleProps: Funnel1Props = {
-  description: 'Visitors to paid customers, last 30 days.',
+  description: 'Last 30 days.',
   link: { href: '/dashboard/funnels', label: 'Open in Funnels' },
   stages: [
     { label: 'Visited site', value: 48_210 },
@@ -70,7 +70,9 @@ const Funnel1 = (props: Funnel1Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <p className='text-muted-foreground text-sm'>{description}</p>
+                {description && (
+                  <p className='text-muted-foreground text-sm'>{description}</p>
+                )}
               </div>
               {link && (
                 <Link
@@ -112,7 +114,10 @@ const Funnel1 = (props: Funnel1Props) => {
             </dl>
             {state === 'loading' && <BlockStateRows rows={5} />}
             {!state && (
-              <DataTable density='compact' caption={`${title}: ${description}`}>
+              <DataTable
+                density='compact'
+                caption={description ? `${title}: ${description}` : title}
+              >
                 <DataTableHeader>
                   <DataTableRow>
                     <DataTableHead>Stage</DataTableHead>

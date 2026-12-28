@@ -8,7 +8,6 @@ import {
   UnreadDot,
 } from '@/registry/components/dashboardblocks/activity-feed'
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -98,13 +97,6 @@ const exampleProps: ActivityFeed3Props = {
 
 type Filter = 'all' | 'mentions' | 'unread'
 
-const describe = (unread: Notification[]) => {
-  if (unread.length === 0) return "You're all caught up."
-  const mentions = unread.filter((item) => item.mention).length
-  const count = `${unread.length} unread`
-  return mentions === 0 ? `${count}.` : `${count}, ${mentions} mentioning you.`
-}
-
 const ActivityFeed3 = (props: ActivityFeed3Props) => {
   const {
     notifications = [],
@@ -146,9 +138,6 @@ const ActivityFeed3 = (props: ActivityFeed3Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <BlockReady className='text-sm'>
-                  <p className='text-muted-foreground text-sm'>{describe(unread)}</p>
-                </BlockReady>
               </div>
               <MarkAllReadButton
                 disabled={Boolean(state) || unread.length === 0}

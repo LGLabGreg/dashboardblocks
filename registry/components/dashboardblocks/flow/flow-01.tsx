@@ -20,7 +20,7 @@ import { formatNumber, formatPercent } from '@/registry/lib/dashboardblocks/form
 import { Card, CardContent } from '@/components/ui/card'
 
 interface Flow1Props extends BlockStateProps {
-  description: string
+  description?: string
   /** Leave out, or pass none, to show the empty state. */
   links?: FlowLink[]
   /** Sources first, then each step, then outcomes. */
@@ -32,8 +32,7 @@ interface Flow1Props extends BlockStateProps {
 }
 
 const exampleProps: Flow1Props = {
-  description:
-    'Sessions from each source, through the landing page, to the outcome, last 30 days.',
+  description: 'Sessions, last 30 days.',
   goal: 'signed-up',
   links: [
     { source: 'organic', target: 'home', value: 18_400 },
@@ -112,7 +111,9 @@ const Flow1 = (props: Flow1Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <p className='text-muted-foreground text-sm'>{description}</p>
+              {description && (
+                <p className='text-muted-foreground text-sm'>{description}</p>
+              )}
             </header>
             {state === 'empty' || state === 'error' ? (
               <div className='border-t pt-4'>
@@ -164,7 +165,7 @@ const Flow1 = (props: Flow1Props) => {
               nodes={nodes}
             />
             <ChartPanelTable
-              caption={`${title}: ${description}`}
+              caption={description ? `${title}: ${description}` : title}
               columns={[
                 { key: 'source', label: 'From' },
                 { key: 'target', label: 'To' },

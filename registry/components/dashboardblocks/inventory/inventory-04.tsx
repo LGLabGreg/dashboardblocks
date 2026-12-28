@@ -142,6 +142,7 @@ const Inventory4 = (props: Inventory4Props) => {
                 <dd>
                   <BlockReady className='text-xs'>
                     <StockStatusLabel
+                      variant='row'
                       className='text-xs'
                       status={getStockStatus({ onHand: onHand ?? 0, reorderPoint })}
                     />

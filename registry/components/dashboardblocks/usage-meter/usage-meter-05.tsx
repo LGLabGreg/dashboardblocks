@@ -3,7 +3,6 @@
 import {
   BlockStateProvider,
   BlockStateRows,
-  BlockStateText,
   type BlockStateProps,
   getBlockState,
 } from '@/registry/components/dashboardblocks/block-state'
@@ -15,7 +14,6 @@ import {
   formatUsage,
   getUsageStatus,
 } from '@/registry/components/dashboardblocks/usage-meter'
-import { formatPercent } from '@/registry/lib/dashboardblocks/format'
 
 import { Card, CardContent } from '@/components/ui/card'
 
@@ -58,12 +56,6 @@ const UsageMeter5 = (props: UsageMeter5Props) => {
   const used = categories.reduce((sum, category) => sum + category.value, 0)
   const free = Math.max(0, limit - used)
   const status = getUsageStatus(used, limit)
-  const largest = categories.reduce<StorageCategory | undefined>(
-    (top, category) => (top && top.value >= category.value ? top : category),
-    undefined,
-  )
-  const share = (value: number) =>
-    formatPercent(limit > 0 ? value / limit : 0, { maximumFractionDigits: 0 })
   const rows = [
     ...categories.map((category, index) => ({
       color: colors[index % colors.length],
@@ -85,17 +77,6 @@ const UsageMeter5 = (props: UsageMeter5Props) => {
               <UsageMeterValue>{formatUsage(used, unit)}</UsageMeterValue>
               <UsageMeterLimit>of {formatUsage(limit, unit)}</UsageMeterLimit>
             </div>
-            {state === 'loading' ? (
-              <BlockStateText className='text-sm' />
-            ) : (
-              !state &&
-              largest && (
-                <p className='text-muted-foreground text-sm'>
-                  {largest.label} use the most space, and{' '}
-                  <span className='tabular-nums'>{formatUsage(free, unit)}</span> is free.
-                </p>
-              )
-            )}
             <div aria-hidden className='mt-3'>
               <SegmentedProgressBar
                 className='h-2.5 gap-0.5 bg-transparent'
@@ -123,9 +104,6 @@ const UsageMeter5 = (props: UsageMeter5Props) => {
                     <span className='text-muted-foreground truncate'>{row.label}</span>
                     <span className='ml-auto font-medium tabular-nums'>
                       {formatUsage(row.value, unit)}
-                    </span>
-                    <span className='text-muted-foreground w-10 text-right text-xs tabular-nums'>
-                      {share(row.value)}
                     </span>
                   </li>
                 ))}

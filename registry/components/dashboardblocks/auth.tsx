@@ -307,7 +307,12 @@ function AuthReveal({
   )
 }
 
-function PasswordInput({ className, ...props }: Omit<ComponentProps<'input'>, 'type'>) {
+function PasswordInput({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof InputGroupInput>, 'className' | 'type'> & {
+  className?: string
+}) {
   const [shown, setShown] = useState(false)
   return (
     <InputGroup className={className}>

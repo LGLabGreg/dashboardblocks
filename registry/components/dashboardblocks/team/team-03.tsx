@@ -20,7 +20,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
 interface Team3Props extends BlockStateProps {
-  description: string
+  description?: string
   /** Leave out, or pass none, to show the empty state. */
   people?: Person[]
   title: string
@@ -55,7 +55,6 @@ const avatars: Partial<Record<string, string>> = {
 }
 
 const exampleProps: Team3Props = {
-  description: 'Product and engineering',
   people: roster.map(([name, presence], index) => ({
     avatar: avatars[name],
     id: `p${index + 1}`,
@@ -89,13 +88,8 @@ const Team3 = (props: Team3Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              {state ? (
-                <p className='text-muted-foreground text-sm'>{description}.</p>
-              ) : (
-                <p className='text-muted-foreground text-sm'>
-                  {description}, {people.length}{' '}
-                  {people.length === 1 ? 'person' : 'people'}.
-                </p>
+              {description && (
+                <p className='text-muted-foreground text-sm'>{description}</p>
               )}
             </header>
             <div className='flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-t pt-4'>

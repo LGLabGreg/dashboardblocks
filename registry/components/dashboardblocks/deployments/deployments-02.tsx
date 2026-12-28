@@ -147,7 +147,7 @@ const Deployments2 = (props: Deployments2Props) => {
                         <span className='text-muted-foreground text-sm'>
                           {environment.name}
                         </span>
-                        <DeployStatusLabel status={environment.status} />
+                        <DeployStatusLabel variant='row' status={environment.status} />
                       </div>
                       <span className='truncate text-2xl font-light tracking-tight tabular-nums'>
                         {environment.version}

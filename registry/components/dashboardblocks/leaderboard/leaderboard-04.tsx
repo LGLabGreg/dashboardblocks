@@ -1,5 +1,4 @@
 import {
-  BlockReady,
   BlockStateProvider,
   type BlockStateProps,
   getBlockState,
@@ -21,7 +20,6 @@ import {
 import {
   formatCurrency,
   formatNumber,
-  formatOrdinal,
   joinDetails,
 } from '@/registry/lib/dashboardblocks/format'
 
@@ -39,10 +37,7 @@ interface Product {
 
 interface Leaderboard4Props extends BlockStateProps {
   currency?: string
-  /** Defaults to a sentence about the biggest climber and new entries. */
   description?: string
-  /** Names the last period in the sentence, such as `last week`. */
-  period?: string
   /** Leave out, or pass none, to show the empty state. */
   products?: Product[]
   title: string
@@ -50,7 +45,7 @@ interface Leaderboard4Props extends BlockStateProps {
 
 const exampleProps: Leaderboard4Props = {
   currency: 'USD',
-  period: 'last week',
+  description: 'Moves since last week.',
   products: [
     {
       id: 1,
@@ -104,34 +99,16 @@ const exampleProps: Leaderboard4Props = {
   title: 'Top products',
 }
 
-function summarize(products: Product[], period: string) {
-  const climber = products
-    .map((product, index) => ({ ...product, rank: index + 1 }))
-    .filter((product) => typeof product.change === 'number' && product.change > 0)
-    .sort((a, b) => (b.change as number) - (a.change as number))[0]
-  const fresh = products.filter((product) => product.change === 'new')
-  const parts = [
-    climber &&
-      `${climber.name} climbed ${climber.change} ${climber.change === 1 ? 'place' : 'places'} to ${formatOrdinal(climber.rank)}`,
-    fresh.length === 1 && `${fresh[0].name} is new`,
-    fresh.length > 1 && `${fresh.length} products are new`,
-  ].filter(Boolean)
-  return parts.length > 0
-    ? `${parts.join(' and ')} since ${period}.`
-    : `No changes in the ranking since ${period}.`
-}
-
 const Leaderboard4 = (props: Leaderboard4Props) => {
   const {
+    description,
     currency = 'USD',
-    period = 'the last period',
     products = [],
     errorMessage,
     status,
     title,
   } = props
   const state = getBlockState(status, products)
-  const { description = summarize(products, period) } = props
 
   return (
     <Card>
@@ -140,9 +117,9 @@ const Leaderboard4 = (props: Leaderboard4Props) => {
           <section className='@container flex flex-col gap-3'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
             <DataTable caption={title} className='border-t'>
               <DataTableHeader>

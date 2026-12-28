@@ -31,11 +31,14 @@ import {
 import { cn } from '@/lib/utils'
 
 interface AppShell2Props {
+  /** Leave empty for a page with no trail: the header then draws none. */
   breadcrumbs: Crumb[]
   children?: ReactNode
   defaultCollapsed?: boolean
   onCreate?: () => void
+  /** Leave out to hide search. */
   onSearch?: () => void
+  /** Leave out to hide Sign out. */
   onSignOut?: () => void
   pathname: string
   secondarySections: NavSection[]
@@ -46,6 +49,8 @@ interface AppShell2Props {
 
 const exampleProps: AppShell2Props = {
   breadcrumbs: [{ href: '#', label: 'Reports' }, { label: 'Usage' }],
+  onSearch: () => {},
+  onSignOut: () => {},
   pathname: '/reports/usage',
   secondarySections: [
     {
@@ -200,8 +205,8 @@ const AppShell2 = (props: AppShell2Props) => {
     children,
     defaultCollapsed = false,
     onCreate = () => {},
-    onSearch = () => {},
-    onSignOut = () => {},
+    onSearch,
+    onSignOut,
     pathname,
     secondarySections,
     sections,
@@ -210,7 +215,10 @@ const AppShell2 = (props: AppShell2Props) => {
   } = props
 
   return (
-    <SidebarProvider defaultOpen={!defaultCollapsed}>
+    <SidebarProvider
+      className='print:[&_[data-slot=sidebar]]:hidden'
+      defaultOpen={!defaultCollapsed}
+    >
       <Sidebar collapsible='icon'>
         <SidebarHeader>
           <AppBrand
@@ -240,13 +248,17 @@ const AppShell2 = (props: AppShell2Props) => {
       <SidebarInset className='@container/inset min-w-0'>
         <AppHeader>
           <SidebarTrigger className='-ml-1' />
-          <Separator
-            orientation='vertical'
-            className='mr-2 data-vertical:h-4 data-vertical:self-auto'
-          />
-          <AppBreadcrumbs items={breadcrumbs} />
+          {breadcrumbs.length > 0 && (
+            <>
+              <Separator
+                orientation='vertical'
+                className='mr-2 data-vertical:h-4 data-vertical:self-auto'
+              />
+              <AppBreadcrumbs items={breadcrumbs} />
+            </>
+          )}
           <div className='ml-auto flex items-center gap-2'>
-            <SearchButton onOpen={onSearch} />
+            {onSearch && <SearchButton onOpen={onSearch} />}
             <Button onClick={onCreate}>
               <IconPlaceholder
                 lucide='PlusIcon'
@@ -260,7 +272,7 @@ const AppShell2 = (props: AppShell2Props) => {
             </Button>
           </div>
         </AppHeader>
-        <div className='flex flex-1 flex-col gap-4 p-4 md:p-6'>
+        <div className='flex flex-1 flex-col gap-4 p-4 md:p-6 print:block print:p-0'>
           {children ?? <PagePlaceholder />}
         </div>
       </SidebarInset>

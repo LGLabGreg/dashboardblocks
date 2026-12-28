@@ -41,7 +41,7 @@ interface Invite {
 interface Settings1Props extends BlockStateProps {
   /** The signed-in member, who can't change their own role or remove themselves. */
   currentMemberId: string
-  description: string
+  description?: string
   invites?: Invite[]
   /** Leave out, or pass none, to show the empty state. */
   members?: Member[]
@@ -61,7 +61,6 @@ const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000)
 
 const exampleProps: Settings1Props = {
   currentMemberId: 'm1',
-  description: 'Invite people to the workspace and choose what they can do.',
   invites: [
     { email: 'noah@acme.co', id: 'i1', role: 'member', sentAt: daysAgo(2) },
     { email: 'yuki@acme.co', id: 'i2', role: 'viewer', sentAt: daysAgo(9) },
@@ -171,15 +170,12 @@ const Settings1 = (props: Settings1Props) => {
       <section className='@container flex flex-col gap-5'>
         <header className='flex flex-col gap-0.5'>
           <h2 className='font-semibold tracking-tight'>{title}</h2>
-          <p className='text-muted-foreground text-sm'>
-            {description}
-            {ready && seats !== undefined && (
-              <>
-                {' '}
-                {used} of {seats} seats used.
-              </>
-            )}
-          </p>
+          {description && <p className='text-muted-foreground text-sm'>{description}</p>}
+          {ready && seats !== undefined && (
+            <p className='text-muted-foreground text-sm'>
+              {used} of {seats} seats used.
+            </p>
+          )}
         </header>
         <form method='post' onSubmit={invite} noValidate className='flex flex-col gap-2'>
           <label htmlFor={emailId} className='text-sm font-medium'>

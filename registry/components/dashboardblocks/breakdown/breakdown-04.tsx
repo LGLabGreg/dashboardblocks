@@ -50,8 +50,7 @@ interface Breakdown4Props extends BlockStateProps {
 
 const exampleProps: Breakdown4Props = {
   currentLabel: 'This quarter',
-  description:
-    'Share of new signups from each acquisition channel, against last quarter.',
+  description: 'Share of new signups, against last quarter.',
   items: [
     { current: 34.2, label: 'Organic search', previous: 29.8 },
     { current: 22.6, label: 'Direct', previous: 24.1 },

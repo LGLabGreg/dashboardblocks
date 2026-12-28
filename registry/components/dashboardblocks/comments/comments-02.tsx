@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -81,15 +80,6 @@ const noUpdates: ThreadComment[] = []
 
 async function saveUpdate() {
   await new Promise((resolve) => setTimeout(resolve, 500))
-}
-
-const describeUpdates = (updates: ThreadComment[], now: Date) => {
-  if (updates.length === 0) return 'No updates yet. The first one shows here.'
-  const latest = Math.max(...updates.map((update) => update.at.getTime()))
-  const hours = Math.max(0, Math.round((now.getTime() - latest) / 3_600_000))
-  const when =
-    hours < 1 ? 'under an hour ago' : `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`
-  return `${updates.length} ${updates.length === 1 ? 'update' : 'updates'}, the latest ${when}.`
 }
 
 const Comments2 = (props: Comments2Props) => {
@@ -227,11 +217,6 @@ const Comments2 = (props: Comments2Props) => {
               <h3 id={headingId} className='text-sm font-medium'>
                 Recent updates
               </h3>
-              <BlockReady className='text-sm'>
-                <p className='text-muted-foreground text-sm'>
-                  {describeUpdates(updates, now)}
-                </p>
-              </BlockReady>
               <div className='mt-2 flex flex-col divide-y'>
                 <BlockStateRows rows={3} />
                 {!state &&

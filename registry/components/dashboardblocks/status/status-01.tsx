@@ -11,9 +11,7 @@ import {
   StatusIndicator,
   type StatusLevel,
   getWorstStatus,
-  statusConfig,
 } from '@/registry/components/dashboardblocks/status'
-import { formatList } from '@/registry/lib/dashboardblocks/format'
 
 import { Card, CardContent } from '@/components/ui/card'
 
@@ -74,20 +72,8 @@ const summaryLabel: Record<StatusLevel, string> = {
   unknown: 'Status unknown',
 }
 
-const summarize = (services: Service[]) => {
-  const affected = services.filter((service) => service.status !== 'operational')
-  if (affected.length === 0) return `All ${services.length} services are operational.`
-  const states = affected.map(
-    (service) => `${service.name} ${statusConfig[service.status].phrase}`,
-  )
-  const rest = services.length - affected.length
-  if (rest === 0) return `${formatList(states)}.`
-  return `${formatList(states)}; the other ${rest} ${rest === 1 ? 'is' : 'are'} operational.`
-}
-
 const Status1 = (props: Status1Props) => {
-  const { services = [], errorMessage, status, title, updated } = props
-  const { description = summarize(services) } = props
+  const { description, services = [], errorMessage, status, title, updated } = props
   const state = getBlockState(status, services)
   const overall = getWorstStatus(services.map((service) => service.status))
 
@@ -130,7 +116,11 @@ const Status1 = (props: Status1Props) => {
                         </span>
                       )}
                     </div>
-                    <StatusIndicator className='shrink-0' status={service.status} />
+                    <StatusIndicator
+                      className='shrink-0'
+                      status={service.status}
+                      variant='row'
+                    />
                   </li>
                 ))}
               </ul>

@@ -41,7 +41,7 @@ type WorkspaceSettings = {
 interface Forms1Props extends BlockStateProps {
   /** Leave out to show the empty state. */
   defaultValues?: WorkspaceSettings
-  description: string
+  description?: string
   domain: string
   onSubmit?: (values: WorkspaceSettings) => Promise<FormErrors<WorkspaceSettings> | void>
   timezones: { label: string; value: string }[]
@@ -60,7 +60,6 @@ const exampleProps: Forms1Props = {
     weeklyDigest: true,
     workspaceName: 'Acme Store',
   },
-  description: 'Your profile, and the workspace you share with your team.',
   domain: 'app.example.com',
   timezones: [
     { label: 'Pacific Time (Los Angeles)', value: 'America/Los_Angeles' },
@@ -106,7 +105,7 @@ function Forms1Content(props: Forms1Props & { defaultValues: WorkspaceSettings }
     <>
       <form method='post' noValidate onSubmit={(event) => void form.submit(event)}>
         <div className='flex flex-col gap-6'>
-          <FormSection title='Profile' description='How you appear to your team.'>
+          <FormSection title='Profile'>
             <FieldGroup>
               <Field data-invalid={form.errors.name ? true : undefined}>
                 <FieldLabel htmlFor={form.getId('name')}>Name</FieldLabel>
@@ -128,10 +127,7 @@ function Forms1Content(props: Forms1Props & { defaultValues: WorkspaceSettings }
               </Field>
             </FieldGroup>
           </FormSection>
-          <FormSection
-            title='Workspace'
-            description='The name and address your team uses to find this workspace.'
-          >
+          <FormSection title='Workspace'>
             <FieldGroup>
               <Field data-invalid={form.errors.workspaceName ? true : undefined}>
                 <FieldLabel htmlFor={form.getId('workspaceName')}>
@@ -150,10 +146,7 @@ function Forms1Content(props: Forms1Props & { defaultValues: WorkspaceSettings }
               </Field>
             </FieldGroup>
           </FormSection>
-          <FormSection
-            title='Preferences'
-            description='Your time zone, and the emails you get.'
-          >
+          <FormSection title='Preferences'>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor={form.getId('timezone')}>Time zone</FieldLabel>
@@ -209,7 +202,7 @@ const Forms1 = (props: Forms1Props) => {
       <section className='@container flex flex-col gap-3'>
         <header className='flex flex-col gap-0.5'>
           <h2 className='font-semibold tracking-tight'>{title}</h2>
-          <p className='text-muted-foreground text-sm'>{description}</p>
+          {description && <p className='text-muted-foreground text-sm'>{description}</p>}
         </header>
         {ready ? (
           <Forms1Content {...props} defaultValues={defaultValues} />

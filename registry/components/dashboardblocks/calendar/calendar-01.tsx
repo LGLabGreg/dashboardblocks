@@ -3,7 +3,6 @@
 import {
   BlockStateProvider,
   BlockStateRows,
-  BlockStateText,
   type BlockStateProps,
   getBlockState,
 } from '@/registry/components/dashboardblocks/block-state'
@@ -273,12 +272,6 @@ const Calendar1 = (props: Calendar1Props) => {
   const id = useId()
 
   const monthLabel = formatDate(month, 'month-long-year')
-  const monthEvents = events.filter((event) => {
-    const { first, last } = getEventDays(event, timeZone)
-    return first < startOfMonth(month, 1) && last >= month
-  })
-  const todayEvents = getEventsForDay(events, today, timeZone)
-  const showsToday = today >= month && today < startOfMonth(month, 1)
   const dayEvents = getEventsForDay(events, selectedDay, timeZone)
   const relative = formatDayHeading(selectedDay, today)
 
@@ -293,13 +286,6 @@ const Calendar1 = (props: Calendar1Props) => {
       <section className='@container flex flex-col gap-4 [--calendar-surface:var(--color-background)]'>
         <CalendarToolbar
           title={monthLabel}
-          description={
-            state ? (
-              <BlockStateText />
-            ) : (
-              `${monthEvents.length} ${monthEvents.length === 1 ? 'event' : 'events'} in ${formatDate(month, 'month-long')}${showsToday ? `, ${todayEvents.length} of them today` : ''}.`
-            )
-          }
           onToday={() => {
             setMonth(startOfMonth(today))
             selectDay(today)

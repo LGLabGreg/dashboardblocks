@@ -6,7 +6,7 @@ import {
   type StatusTone,
 } from '@/registry/components/dashboardblocks/status-label'
 import { formatNumber } from '@/registry/lib/dashboardblocks/format'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import {
   Avatar,
@@ -84,7 +84,11 @@ const initialsSize: Record<AvatarSize, string> = {
   sm: 'text-xs',
 }
 
-interface PersonAvatarProps extends Omit<ComponentProps<typeof Avatar>, 'size'> {
+interface PersonAvatarProps extends Omit<
+  ComponentProps<typeof Avatar>,
+  'children' | 'size'
+> {
+  children?: ReactNode
   person: Pick<Person, 'avatar' | 'name' | 'presence'>
   showPresence?: boolean
   /** @default 'default' */

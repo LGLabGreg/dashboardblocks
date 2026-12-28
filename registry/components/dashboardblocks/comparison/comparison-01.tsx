@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   type BlockStateProps,
   getBlockState,
@@ -38,7 +37,6 @@ interface ComparedMetric {
 
 interface Comparison1Props extends BlockStateProps {
   currentLabel: string
-  /** Defaults to a sentence saying how many metrics improved. */
   description?: string
   /** Leave out, or pass none, to show the empty state. */
   metrics?: ComparedMetric[]
@@ -83,26 +81,16 @@ const exampleProps: Comparison1Props = {
   title: 'Month over month',
 }
 
-const isGood = (metric: ComparedMetric, difference: number) =>
-  metric.goodDirection === 'down' ? difference < 0 : difference > 0
-
-function summarize(metrics: ComparedMetric[], previousLabel: string) {
-  const improved = metrics.filter((metric) =>
-    isGood(metric, metric.current - metric.previous),
-  ).length
-  const worse = metrics.filter(
-    (metric) =>
-      metric.current !== metric.previous &&
-      !isGood(metric, metric.current - metric.previous),
-  )
-  const lead = `${improved} of ${metrics.length} metrics improved on ${previousLabel}`
-  if (worse.length === 0) return `${lead}.`
-  return `${lead}; ${worse.map((metric) => metric.label.toLowerCase()).join(' and ')} got worse.`
-}
-
 const Comparison1 = (props: Comparison1Props) => {
-  const { currentLabel, metrics = [], previousLabel, errorMessage, status, title } = props
-  const { description = summarize(metrics, previousLabel) } = props
+  const {
+    description,
+    currentLabel,
+    metrics = [],
+    previousLabel,
+    errorMessage,
+    status,
+    title,
+  } = props
 
   return (
     <Card>
@@ -114,11 +102,14 @@ const Comparison1 = (props: Comparison1Props) => {
           <section className='@container/data-table flex flex-col gap-3'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
-            <DataTable caption={`${title}: ${description}`} className='border-t'>
+            <DataTable
+              caption={description ? `${title}: ${description}` : title}
+              className='border-t'
+            >
               <DataTableHeader>
                 <DataTableRow>
                   <DataTableHead>Metric</DataTableHead>

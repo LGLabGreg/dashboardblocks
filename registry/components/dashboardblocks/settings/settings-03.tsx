@@ -51,7 +51,7 @@ type NotificationChangeResult = void | { status: 'error'; message: string }
 
 interface Settings3Props extends BlockStateProps {
   channels: NotificationChannel[]
-  description: string
+  description?: string
   /** Leave out, or pass none, to show the empty state. */
   groups?: NotificationGroup[]
   /** Saves the new preferences; resolve to an error, or throw, to put the switches it changed back and say why. */
@@ -68,7 +68,6 @@ const exampleProps: Settings3Props = {
     { id: 'push', label: 'Push' },
     { id: 'slack', label: 'Slack' },
   ],
-  description: 'Choose where each notification is sent.',
   groups: [
     {
       events: [
@@ -77,11 +76,7 @@ const exampleProps: Settings3Props = {
           id: 'alert-triggered',
           label: 'Alert triggered',
         },
-        {
-          description: 'When an alert clears',
-          id: 'alert-resolved',
-          label: 'Alert resolved',
-        },
+        { id: 'alert-resolved', label: 'Alert resolved' },
       ],
       id: 'alerts',
       label: 'Alerts',
@@ -214,7 +209,7 @@ const Settings3 = (props: Settings3Props) => {
       <section className='@container flex flex-col gap-3'>
         <header className='flex flex-col gap-0.5'>
           <h2 className='font-semibold tracking-tight'>{title}</h2>
-          <p className='text-muted-foreground text-sm'>{description}</p>
+          {description && <p className='text-muted-foreground text-sm'>{description}</p>}
         </header>
         {ready &&
           unavailable.map((channel) => (

@@ -167,7 +167,7 @@ const Forms2 = (props: Forms2Props) => {
           onOpenChange={setOpen}
           onSubmit={(event) => void form.submit(event)}
           title='New customer'
-          description='Add a customer to your workspace. You can invite them later.'
+          description='You can invite them later.'
           footer={
             <>
               <Button type='submit' disabled={form.isSubmitting}>

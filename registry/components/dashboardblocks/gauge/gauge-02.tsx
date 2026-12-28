@@ -159,6 +159,7 @@ const Gauge2 = (props: Gauge2Props) => {
                                 </span>
                                 {factorBand && (
                                   <GaugeToneLabel
+                                    variant='row'
                                     className='text-xs'
                                     label={factorBand.label}
                                     tone={factorBand.tone}

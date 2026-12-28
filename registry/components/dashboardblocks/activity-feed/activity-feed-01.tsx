@@ -7,7 +7,6 @@ import {
   groupActivityByDay,
 } from '@/registry/components/dashboardblocks/activity-feed'
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -32,7 +31,6 @@ interface Activity {
 interface ActivityFeed1Props extends BlockStateProps {
   /** Newest first. Leave out, or pass none, to show the empty state. */
   activities?: Activity[]
-  /** Defaults to a sentence about how many updates and people the feed holds. */
   description?: string
   /** Pass a fixed date, so the block renders the same on the server and in the browser. */
   now: Date
@@ -94,16 +92,9 @@ const exampleProps: ActivityFeed1Props = {
   title: 'Recent activity',
 }
 
-const summarize = (activities: Activity[], days: number) => {
-  if (activities.length === 0) return 'Nothing has happened yet.'
-  const people = new Set(activities.map((activity) => activity.actor.name)).size
-  const updates = `${activities.length} ${activities.length === 1 ? 'update' : 'updates'}`
-  const from = `${people} ${people === 1 ? 'person' : 'people'}`
-  return `${updates} from ${from} over the last ${days === 1 ? 'day' : `${days} days`}.`
-}
-
 const ActivityFeed1 = (props: ActivityFeed1Props) => {
   const {
+    description,
     activities = [],
     now,
     onViewAll,
@@ -114,7 +105,6 @@ const ActivityFeed1 = (props: ActivityFeed1Props) => {
   } = props
   const id = useId()
   const days = groupActivityByDay(activities, now, timeZone)
-  const { description = summarize(activities, days.length) } = props
   const state = getBlockState(status, activities)
 
   return (
@@ -125,9 +115,9 @@ const ActivityFeed1 = (props: ActivityFeed1Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <BlockReady className='text-sm'>
+                {description && (
                   <p className='text-muted-foreground text-sm'>{description}</p>
-                </BlockReady>
+                )}
               </div>
               {onViewAll && (
                 <Button variant='outline' size='sm' onClick={onViewAll}>

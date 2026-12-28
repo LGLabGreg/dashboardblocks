@@ -40,7 +40,7 @@ const COUNTS = [
 
 const exampleProps: Distribution1Props = {
   bins: COUNTS.map((count, index) => ({ count, x0: EDGES[index], x1: EDGES[index + 1] })),
-  description: 'API response times over the last 24 hours. Buckets widen as times grow.',
+  description: 'Last 24 hours. Buckets widen as times grow.',
   formatter: (value) =>
     value >= 1_000
       ? `${formatNumber(value / 1_000)} s`

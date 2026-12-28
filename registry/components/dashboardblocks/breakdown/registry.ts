@@ -57,6 +57,7 @@ export const examples: Registry['items'] = [
       registryUrl('breakdown'),
       registryUrl('chart'),
       registryUrl('kpi'),
+      registryUrl('round-to-total'),
     ],
     files: [
       {

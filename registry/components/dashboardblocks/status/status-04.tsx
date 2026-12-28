@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   type BlockStateProps,
   getBlockState,
@@ -9,7 +8,6 @@ import {
 import {
   StatusIndicator,
   type StatusLevel,
-  getWorstStatus,
   statusConfig,
 } from '@/registry/components/dashboardblocks/status'
 import {
@@ -96,20 +94,8 @@ const exampleProps: Status4Props = {
 const formatErrors = (percent: number) =>
   formatPercent(percent / 100, { maximumFractionDigits: 2 })
 
-const summarize = (regions: Region[]) => {
-  const healthy = regions.filter((region) => region.status === 'operational').length
-  const count = `${healthy} of ${regions.length} regions healthy.`
-  const worstStatus = getWorstStatus(regions.map((region) => region.status))
-  const worst = regions
-    .filter((region) => region.status === worstStatus)
-    .sort((a, b) => b.errorRate - a.errorRate)[0]
-  if (!worst || worstStatus === 'operational') return count
-  return `${count} ${worst.name} ${statusConfig[worst.status].phrase}, with ${formatErrors(worst.errorRate)} of requests failing.`
-}
-
 const Status4 = (props: Status4Props) => {
-  const { regions = [], errorMessage, status, title } = props
-  const { description = summarize(regions) } = props
+  const { description, regions = [], errorMessage, status, title } = props
   const state = getBlockState(status, regions)
   const slowest = Math.max(...regions.map((region) => region.latency), 0)
 
@@ -120,9 +106,9 @@ const Status4 = (props: Status4Props) => {
           <section className='@container/data-table flex flex-col gap-3'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
             <DataTable caption={title} className='border-t'>
               <DataTableHeader>
@@ -145,7 +131,7 @@ const Status4 = (props: Status4Props) => {
                         </span>
                       </DataTableRowHead>
                       <DataTableCell>
-                        <StatusIndicator status={region.status} />
+                        <StatusIndicator status={region.status} variant='row' />
                       </DataTableCell>
                       <DataTableCell className='w-2/5'>
                         <span className='flex w-full items-center gap-3'>

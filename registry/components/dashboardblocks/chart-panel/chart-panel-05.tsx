@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -13,11 +12,7 @@ import {
   type ChartValueFormatter,
 } from '@/registry/components/dashboardblocks/chart'
 import { Ring } from '@/registry/components/dashboardblocks/ring'
-import {
-  formatCompact,
-  formatNumber,
-  formatPercent,
-} from '@/registry/lib/dashboardblocks/format'
+import { formatCompact, formatNumber } from '@/registry/lib/dashboardblocks/format'
 import { useState } from 'react'
 import {
   Cell,
@@ -47,7 +42,7 @@ interface ChartPanel5Props extends BlockStateProps {
 }
 
 const exampleProps: ChartPanel5Props = {
-  description: 'Where visitors came from in the last 30 days.',
+  description: 'Last 30 days.',
   segments: [
     { color: 'var(--color-chart-2)', label: 'Organic search', value: 38_420 },
     { color: 'var(--color-chart-3)', label: 'Direct', value: 21_760 },
@@ -77,12 +72,6 @@ const ChartPanel5 = (props: ChartPanel5Props) => {
   const state = getBlockState(status, segments)
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const total = segments.reduce((sum, segment) => sum + segment.value, 0)
-  const share = (value: number) =>
-    formatPercent(total === 0 ? 0 : value / total, { maximumFractionDigits: 0 })
-  const top = segments.reduce<Segment | undefined>(
-    (best, segment) => (best && best.value >= segment.value ? best : segment),
-    undefined,
-  )
 
   return (
     <BlockStateProvider errorMessage={errorMessage} state={state}>
@@ -151,14 +140,6 @@ const ChartPanel5 = (props: ChartPanel5Props) => {
                 </div>
               )}
               <div className='flex w-full min-w-0 flex-col gap-2'>
-                <BlockReady className='text-sm'>
-                  {top && (
-                    <p className='text-muted-foreground text-sm'>
-                      <span className='text-foreground font-medium'>{top.label}</span>{' '}
-                      brings {share(top.value)} of {totalLabel.toLowerCase()}.
-                    </p>
-                  )}
-                </BlockReady>
                 <BlockStateRows rows={4} />
                 {!state && (
                   <BreakdownTable

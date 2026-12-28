@@ -32,7 +32,7 @@ interface LiveEvent {
 }
 
 interface Realtime3Props extends BlockStateProps {
-  description: string
+  description?: string
   /** Newest first. Leave out, or pass none, to show the empty state. */
   events?: LiveEvent[]
   limit?: number
@@ -102,7 +102,6 @@ const NOW = new Date(Date.UTC(2026, 8, 26, 14, 30, 0))
 const secondsAgo = (seconds: number) => new Date(NOW.getTime() - seconds * 1000)
 
 const exampleProps: Realtime3Props = {
-  description: 'Every order, sign-up, refund and support chat as it happens.',
   events: [
     {
       at: secondsAgo(3),
@@ -175,7 +174,9 @@ const Realtime3 = (props: Realtime3Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <p className='text-muted-foreground text-sm'>{description}</p>
+                {description && (
+                  <p className='text-muted-foreground text-sm'>{description}</p>
+                )}
               </div>
               <div className='flex shrink-0 items-center gap-3'>
                 {!state && <LiveBadge paused={paused} />}

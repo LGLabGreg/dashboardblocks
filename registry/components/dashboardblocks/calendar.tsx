@@ -19,6 +19,7 @@ import {
   zonedParts,
 } from '@/registry/lib/dashboardblocks/format'
 import {
+  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
@@ -44,6 +45,8 @@ interface CalendarEvent extends ScheduleEvent {
 const DAY = 86_400_000
 
 const MIN_EVENT_MINUTES = 30
+/** The time wraps out of sight when the name needs the line. */
+const ONE_LINE = 'flex-wrap content-start gap-x-1 gap-y-4 py-1'
 const SHORT_EVENT_MINUTES = 45
 const LOCATION_EVENT_MINUTES = 90
 const TEXT_LINE_MINUTES = 20
@@ -384,6 +387,8 @@ function CalendarToolbar({
 }
 
 interface EventBarProps {
+  /** Extra props for the button, such as a key handler. */
+  buttonProps?: ComponentProps<'button'>
   continuesAfter?: boolean
   continuesBefore?: boolean
   event: ScheduleEvent
@@ -400,6 +405,7 @@ interface EventBarProps {
 }
 
 function EventBar({
+  buttonProps,
   className,
   continuesAfter,
   continuesBefore,
@@ -421,6 +427,7 @@ function EventBar({
       tabIndex={tabIndex}
       aria-current={selected ? 'true' : undefined}
       onClick={onSelect}
+      {...buttonProps}
       className={cn(
         'flex w-full min-w-0 gap-1 rounded-sm px-1.5 text-left text-xs font-medium',
         wrap ? 'min-h-5 items-start py-0.5 leading-4' : 'h-5 items-center',
@@ -430,8 +437,9 @@ function EventBar({
         selected && 'ring-primary ring-2',
         eventFocus,
         className,
+        buttonProps?.className,
       )}
-      style={{ ...eventStyle(event, ended), ...style }}
+      style={{ ...eventStyle(event, ended), ...style, ...buttonProps?.style }}
     >
       {!event.allDay && !continuesBefore && (
         <span aria-hidden className='text-foreground/70 shrink-0 tabular-nums'>
@@ -448,6 +456,7 @@ function EventBar({
         {event.title}
       </span>
       <EventName event={event} timeZone={timeZone} />
+      {buttonProps?.children}
     </button>
   )
 }
@@ -830,11 +839,19 @@ interface CalendarTimeGridProps<T extends ScheduleEvent = CalendarEvent> {
   className?: string
   /** Last hour shown, 1–24. */
   endHour?: number
+  /** Room kept free at the end of each day beside its events, such as `1.75rem`, so there's always somewhere to draw a new one. */
+  eventInset?: string
   events: T[]
+  /** Extra props for an event's button, such as a key handler, or the handles that resize it as `children`. */
+  getEventProps?: (event: T) => ComponentProps<'button'>
   /** How narrow a column gets before the grid scrolls sideways. */
   minColumnWidth?: string
   now: Date
   onSelectEvent?: (event: T) => void
+  /** Drawn over a day's events, such as one being dragged. Place it in percent of the hours shown. */
+  renderAbove?: (day: Date) => ReactNode
+  /** Drawn behind a day's events, such as the hours people are busy. Place it in percent of the hours shown. */
+  renderBehind?: (day: Date) => ReactNode
   scrollToHour?: number
   selectedEventId?: string
   /** First hour shown, 0–23. */
@@ -848,9 +865,13 @@ function TimeGrid<T extends ScheduleEvent>({
   className,
   columns,
   endHour = 24,
+  eventInset = '0px',
+  getEventProps,
   minColumnWidth = '6rem',
   now,
   onSelectEvent,
+  renderAbove,
+  renderBehind,
   scrollToHour = 8,
   selectedEventId,
   startHour = 0,
@@ -886,6 +907,7 @@ function TimeGrid<T extends ScheduleEvent>({
   return (
     <div
       ref={scroller}
+      data-slot='calendar-time-grid'
       className={cn(
         'relative h-[32rem] overflow-auto border-y [scrollbar-width:thin]',
         className,
@@ -947,6 +969,7 @@ function TimeGrid<T extends ScheduleEvent>({
                         continuesBefore={continuesBefore}
                         continuesAfter={continuesAfter}
                         onSelect={() => onSelectEvent?.(event)}
+                        buttonProps={getEventProps?.(event)}
                         stickyTitle
                         wrap
                       />
@@ -995,6 +1018,7 @@ function TimeGrid<T extends ScheduleEvent>({
                 key={column.key}
                 role='group'
                 aria-label={column.label}
+                data-day={toKey(column.day)}
                 data-today={isToday || undefined}
                 className='relative min-w-0 border-l'
                 style={{
@@ -1003,8 +1027,12 @@ function TimeGrid<T extends ScheduleEvent>({
                   backgroundSize: `100% ${100 / hours}%`,
                 }}
               >
+                {renderBehind?.(column.day)}
                 {column.events.length > 0 && (
-                  <ul>
+                  <ul
+                    className='absolute inset-y-0 start-0'
+                    style={{ insetInlineEnd: eventInset }}
+                  >
                     {layoutEvents(column.events).map(
                       ({ event, lane, lanes, span, uncoveredMinutes }) => {
                         const { hour, minute } = zonedParts(event.start, timeZone)
@@ -1017,6 +1045,7 @@ function TimeGrid<T extends ScheduleEvent>({
                         if (bottom <= 0 || top >= hours * 60) return null
                         const ended = getEnd(event) <= now.getTime()
                         const selected = event.id === selectedEventId
+                        const extra = getEventProps?.(event)
                         const short =
                           minutes < SHORT_EVENT_MINUTES || !fitsLines(2, uncoveredMinutes)
                         const showsLocation =
@@ -1039,15 +1068,18 @@ function TimeGrid<T extends ScheduleEvent>({
                               data-event-id={event.id}
                               aria-current={selected ? 'true' : undefined}
                               onClick={() => onSelectEvent?.(event)}
+                              {...extra}
                               className={cn(
                                 'flex size-full min-w-0 overflow-hidden rounded-sm px-1.5 py-0.5 text-left text-xs leading-4 ring-1 ring-[var(--calendar-surface,var(--color-card))]',
-                                short ? 'gap-1' : 'flex-col',
-                                short && minutes < SHORT_EVENT_MINUTES && 'items-center',
+                                !short && 'flex-col',
+                                short && minutes >= SHORT_EVENT_MINUTES && 'gap-1',
+                                minutes < SHORT_EVENT_MINUTES && ONE_LINE,
                                 ended && 'text-foreground/70',
                                 selected && 'ring-primary relative z-10 ring-2',
                                 eventFocus,
+                                extra?.className,
                               )}
-                              style={eventStyle(event, ended)}
+                              style={{ ...eventStyle(event, ended), ...extra?.style }}
                             >
                               <span aria-hidden className='truncate font-medium'>
                                 {event.title}
@@ -1066,6 +1098,7 @@ function TimeGrid<T extends ScheduleEvent>({
                                   {event.location}
                                 </span>
                               )}
+                              {extra?.children}
                             </button>
                           </li>
                         )
@@ -1073,6 +1106,7 @@ function TimeGrid<T extends ScheduleEvent>({
                     )}
                   </ul>
                 )}
+                {renderAbove?.(column.day)}
                 {isToday && showNow && (
                   <div
                     aria-hidden
@@ -1096,11 +1130,14 @@ interface CalendarWeekViewProps<
 > extends CalendarTimeGridProps<T> {
   /** Consecutive plain days, such as `getWeekDays(day)`. */
   days: Date[]
+  /** Replaces the weekday and date over a day, such as a row of days to pick from over a single one. */
+  renderDayHeader?: (day: Date) => ReactNode
 }
 
 function CalendarWeekView<T extends ScheduleEvent = CalendarEvent>({
   days,
   events,
+  renderDayHeader,
   ...props
 }: CalendarWeekViewProps<T>) {
   const { now, timeZone = 'UTC' } = props
@@ -1113,7 +1150,7 @@ function CalendarWeekView<T extends ScheduleEvent = CalendarEvent>({
     return {
       day,
       events: timed.filter((event) => dayIn(event.start, timeZone) === key),
-      header: (
+      header: renderDayHeader?.(day) ?? (
         <div className='flex flex-col items-center gap-0.5'>
           <span aria-hidden className='text-muted-foreground text-xs'>
             {formatDate(day, 'weekday')}
@@ -1501,6 +1538,7 @@ export {
   CalendarWeekView,
   formatDayRange,
   formatEventDate,
+  formatShortTime,
   getEventDays,
   getEventLabel,
   getEventsForDay,

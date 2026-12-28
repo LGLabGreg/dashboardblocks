@@ -192,7 +192,7 @@ const States3 = (props: States3Props) => {
                         </DataTableCell>
                         <DataTableCell>{order.region}</DataTableCell>
                         <DataTableCell>
-                          <StatusLabel tone={STATUS_TONES[order.status]}>
+                          <StatusLabel variant='row' tone={STATUS_TONES[order.status]}>
                             {order.status}
                           </StatusLabel>
                         </DataTableCell>

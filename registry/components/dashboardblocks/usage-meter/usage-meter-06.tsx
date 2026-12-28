@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -113,15 +112,6 @@ const UsageMeter6 = (props: UsageMeter6Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{plan} plan</h2>
-                <BlockReady className='text-sm'>
-                  <p className='text-muted-foreground text-sm'>
-                    {nearLimit.length === 0
-                      ? 'Every limit has room this month.'
-                      : nearLimit.length === 1
-                        ? `${nearLimit[0].name} is nearly at its limit this month.`
-                        : `${nearLimit.length} of ${limits.length} limits are nearly reached this month.`}
-                  </p>
-                </BlockReady>
               </div>
               {onUpgrade && (
                 <Button

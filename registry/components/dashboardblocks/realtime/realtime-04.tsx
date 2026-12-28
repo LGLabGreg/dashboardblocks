@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   type BlockStateProps,
   getBlockState,
@@ -98,6 +97,7 @@ const noHours: number[] = []
 
 const Realtime4 = (props: Realtime4Props) => {
   const {
+    description,
     hourly = noHours,
     hourlyLabel = 'Orders',
     metrics = noMetrics,
@@ -118,13 +118,6 @@ const Realtime4 = (props: Realtime4Props) => {
         }))
       : metrics
 
-  const lead = metrics[0]
-  const leadChange = lead && lead.yesterday > 0 ? lead.today / lead.yesterday - 1 : 0
-  const {
-    description = lead
-      ? `${formatNumber(Math.round(lead.today))} ${lead.label.toLowerCase()} since midnight, ${Math.abs(Math.round(leadChange * 100))}% ${leadChange >= 0 ? 'ahead of' : 'behind'} yesterday at this time.`
-      : 'Since midnight, against yesterday at the same time.',
-  } = props
   const current = hourly.length - 1
   const data = HOUR_LABELS.map((label, hour) => ({
     label,
@@ -142,9 +135,9 @@ const Realtime4 = (props: Realtime4Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <BlockReady className='text-sm'>
+                {description && (
                   <p className='text-muted-foreground text-sm'>{description}</p>
-                </BlockReady>
+                )}
               </div>
               {!state && <LiveBadge />}
             </header>

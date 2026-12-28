@@ -83,11 +83,6 @@ const Geo2 = (props: Geo2Props) => {
       ? 0
       : total - shown.reduce((sum, country) => sum + country.value, 0)
   const largest = Math.max(shown[0]?.value ?? 0, other)
-  const share = (value: number) =>
-    formatPercent(total > 0 ? value / total : 0, {
-      maximumFractionDigits: 1,
-      minimumFractionDigits: 1,
-    })
   const [first] = sorted
   const {
     description = first
@@ -148,10 +143,6 @@ const Geo2 = (props: Geo2Props) => {
                       >
                         {row.name}
                       </LeaderboardLabel>
-                      <span className='text-muted-foreground shrink-0 text-xs tabular-nums'>
-                        {share(row.value)}
-                        <span className='sr-only'> of total</span>
-                      </span>
                       <LeaderboardValue className='w-14'>
                         {formatter(row.value)}
                       </LeaderboardValue>

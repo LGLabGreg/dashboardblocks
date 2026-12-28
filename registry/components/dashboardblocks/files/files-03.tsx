@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -23,7 +22,6 @@ import {
   getUsageStatus,
 } from '@/registry/components/dashboardblocks/usage-meter'
 import { IconPlaceholder } from '@/registry/icons/icon-placeholder'
-import { formatPercent } from '@/registry/lib/dashboardblocks/format'
 import { startTransition, useId, useMemo, useRef, useState } from 'react'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -57,7 +55,6 @@ interface Files3Props extends BlockStateProps {
   /** In bytes. */
   limit: number
   onDelete?: (file: StorageFile) => Promise<void>
-  plan: string
   title: string
   upgradeHint: string
   upgradeHref: string
@@ -109,7 +106,6 @@ const exampleProps: Files3Props = {
     },
   ],
   limit: 100 * GB,
-  plan: 'Team plan',
   title: 'Storage',
   upgradeHint: 'Need more room? Business has 1 TB per workspace.',
   upgradeHref: '#',
@@ -156,7 +152,6 @@ const Files3 = (props: Files3Props) => {
     largestFiles = noFiles,
     limit,
     onDelete = deleteFile,
-    plan,
     errorMessage,
     status,
     title,
@@ -188,13 +183,8 @@ const Files3 = (props: Files3Props) => {
   }, [deleted, largestFiles, storedBreakdown])
 
   const used = breakdown.reduce((sum, item) => sum + item.size, 0)
-  const free = Math.max(0, limit - used)
   const kindColors = getKindColors(breakdown)
   const usage = getUsageStatus(used, limit)
-  const largest = breakdown.reduce<StorageKind | undefined>(
-    (top, item) => (top && top.size >= item.size ? top : item),
-    undefined,
-  )
   const labelOf = (item: StorageKind) => item.label ?? fileKindConfig[item.kind].label
   const reclaimable = files.reduce((sum, file) => sum + file.size, 0)
 
@@ -249,22 +239,7 @@ const Files3 = (props: Files3Props) => {
         <CardContent>
           <section className='@container flex flex-col gap-4'>
             <header className='flex items-start justify-between gap-3'>
-              <div className='flex min-w-0 flex-col gap-0.5'>
-                <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <BlockReady className='text-sm'>
-                  <p className='text-muted-foreground text-sm'>
-                    {largest ? (
-                      <>
-                        {labelOf(largest)} use the most space, and{' '}
-                        <span className='tabular-nums'>{formatFileSize(free)}</span> of
-                        the {plan} is free.
-                      </>
-                    ) : (
-                      `Nothing stored on the ${plan} yet.`
-                    )}
-                  </p>
-                </BlockReady>
-              </div>
+              <h2 className='min-w-0 font-semibold tracking-tight'>{title}</h2>
               <UsageStatusLabel className='mt-0.5' status={usage} />
             </header>
             <div className='flex flex-col gap-3 border-t pt-4'>
@@ -301,11 +276,6 @@ const Files3 = (props: Files3Props) => {
                       </span>
                       <span className='ml-auto font-medium tabular-nums'>
                         {formatFileSize(item.size)}
-                      </span>
-                      <span className='text-muted-foreground w-9 text-right text-xs tabular-nums'>
-                        {formatPercent(limit > 0 ? item.size / limit : 0, {
-                          maximumFractionDigits: 0,
-                        })}
                       </span>
                     </li>
                   ))}

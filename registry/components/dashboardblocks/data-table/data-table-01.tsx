@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   type BlockStateProps,
   getBlockState,
@@ -23,17 +22,14 @@ interface PageRow {
 }
 
 interface DataTable1Props extends BlockStateProps {
-  /** Defaults to a sentence counting page views and the top page's share. */
   description?: string
-  /** Follows the page view count in the default description. */
-  period?: string
   /** Leave out, or pass none, to show the empty state. */
   rows?: PageRow[]
   title: string
 }
 
 const exampleProps: DataTable1Props = {
-  period: 'in the last 30 days',
+  description: 'Last 30 days.',
   rows: [
     { bounceRate: 38, duration: 102, path: '/', views: 61_240, visitors: 18_420 },
     { bounceRate: 29, duration: 148, path: '/pricing', views: 21_860, visitors: 9_312 },
@@ -67,16 +63,6 @@ const exampleProps: DataTable1Props = {
 const formatDuration = (seconds: number) =>
   `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`
 
-const summarize = (rows: PageRow[], period?: string) => {
-  const views = rows.reduce((sum, row) => sum + row.views, 0)
-  const top = rows.reduce<PageRow | undefined>(
-    (best, row) => (best && best.views >= row.views ? best : row),
-    undefined,
-  )
-  if (!top || views === 0) return `No page views${period ? ` ${period}` : ''}.`
-  return `${formatNumber(views)} page views${period ? ` ${period}` : ''}; the top page, ${top.path}, gets ${formatPercent(top.views / views, { maximumFractionDigits: 0 })} of them.`
-}
-
 const noRows: PageRow[] = []
 
 const columnHelper = createDataTableColumnHelper<PageRow>()
@@ -109,8 +95,7 @@ const columns = columnHelper.columns([
 ])
 
 const DataTable1 = (props: DataTable1Props) => {
-  const { period, rows = noRows, errorMessage, status, title } = props
-  const { description = summarize(rows, period) } = props
+  const { description, rows = noRows, errorMessage, status, title } = props
   const table = useDataTable({
     columns,
     data: rows,
@@ -123,12 +108,15 @@ const DataTable1 = (props: DataTable1Props) => {
         <header className='flex items-start justify-between gap-3'>
           <div className='flex min-w-0 flex-col gap-0.5'>
             <h2 className='font-semibold tracking-tight'>{title}</h2>
-            <BlockReady className='text-sm'>
+            {description && (
               <p className='text-muted-foreground text-sm'>{description}</p>
-            </BlockReady>
+            )}
           </div>
         </header>
-        <DataTableContent caption={`${title}: ${description}`} table={table} />
+        <DataTableContent
+          caption={description ? `${title}: ${description}` : title}
+          table={table}
+        />
       </section>
     </BlockStateProvider>
   )

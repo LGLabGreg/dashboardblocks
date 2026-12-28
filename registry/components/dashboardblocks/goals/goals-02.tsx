@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -13,7 +12,7 @@ import {
   PaceLabel,
   getPace,
 } from '@/registry/components/dashboardblocks/goals'
-import { formatNumber, formatPercent } from '@/registry/lib/dashboardblocks/format'
+import { formatNumber } from '@/registry/lib/dashboardblocks/format'
 
 import { Card, CardContent } from '@/components/ui/card'
 
@@ -77,7 +76,6 @@ const Goals2 = (props: Goals2Props) => {
     goal,
     pace: getPace({ current: goal.current, elapsed, target: goal.target }),
   }))
-  const onPace = rows.filter((row) => row.pace.status !== 'behind').length
 
   return (
     <Card>
@@ -89,15 +87,7 @@ const Goals2 = (props: Goals2Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <p className='text-muted-foreground text-sm'>
-                {description}{' '}
-                <BlockReady className='text-sm'>
-                  <span className='tabular-nums'>
-                    {onPace} of {goals.length}
-                  </span>{' '}
-                  {goals.length === 1 ? 'goal is' : 'goals are'} on pace or better.
-                </BlockReady>
-              </p>
+              <p className='text-muted-foreground text-sm'>{description}</p>
             </header>
             <BlockStateRows
               className='border-t data-[slot=block-state-rows]:border-b'
@@ -114,7 +104,7 @@ const Goals2 = (props: Goals2Props) => {
                           {goal.owner}
                         </span>
                       </p>
-                      <PaceLabel className='text-xs' status={pace.status} />
+                      <PaceLabel variant='row' className='text-xs' status={pace.status} />
                     </div>
                     <GoalProgress
                       current={goal.current}
@@ -122,17 +112,12 @@ const Goals2 = (props: Goals2Props) => {
                       size='sm'
                       target={goal.target}
                     />
-                    <p className='text-muted-foreground flex justify-between gap-3 text-xs tabular-nums'>
+                    <p className='text-muted-foreground text-xs tabular-nums'>
                       <span>
                         <span className='text-foreground font-medium'>
                           {format(goal.current)}
                         </span>{' '}
                         of {format(goal.target)}
-                      </span>
-                      <span>
-                        {formatPercent(goal.current / goal.target, {
-                          maximumFractionDigits: 0,
-                        })}
                       </span>
                     </p>
                   </li>

@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   type BlockStateProps,
   getBlockState,
@@ -33,7 +32,6 @@ interface Pipeline3Props extends BlockStateProps {
   description?: string
   /** Leave out, or pass none, to show the empty state. */
   items?: PipelineItem[]
-  noun?: string
   now: Date
   stages: PipelineStage[]
   title: string
@@ -126,7 +124,6 @@ const exampleProps: Pipeline3Props = {
       title: 'Ethan Brooks',
     },
   ],
-  noun: 'candidates',
   now: new Date(NOW),
   stages: [
     { expectedDays: 5, id: 'screen', label: 'Phone screen' },
@@ -138,7 +135,7 @@ const exampleProps: Pipeline3Props = {
 }
 
 const Pipeline3 = (props: Pipeline3Props) => {
-  const { items = [], noun = 'items', now, stages, errorMessage, status, title } = props
+  const { description, items = [], now, stages, errorMessage, status, title } = props
   const state = getBlockState(status, items)
   const stageById = new Map(stages.map((stage) => [stage.id, stage]))
 
@@ -154,13 +151,6 @@ const Pipeline3 = (props: Pipeline3Props) => {
         b.days / (b.stage?.expectedDays || 1) - a.days / (a.stage?.expectedDays || 1),
     )
 
-  const longest = stuck[0]
-  const {
-    description = longest
-      ? `${stuck.length} of ${items.length} ${noun} past their stage’s time limit; ${longest.item.title} is ${formatAge(longest.days - (longest.stage?.expectedDays ?? 0), 'long')} over.`
-      : `All ${items.length} ${noun} are within their stage’s time limit.`,
-  } = props
-
   return (
     <BlockStateProvider errorMessage={errorMessage} state={state}>
       <Card>
@@ -168,9 +158,9 @@ const Pipeline3 = (props: Pipeline3Props) => {
           <section className='@container/data-table flex flex-col gap-3'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
             {!state && stuck.length === 0 ? (
               <p className='text-muted-foreground flex items-center gap-2 border-t pt-4 text-sm'>
@@ -186,7 +176,7 @@ const Pipeline3 = (props: Pipeline3Props) => {
                 Nothing is stuck.
               </p>
             ) : (
-              <DataTable caption={`${title}: ${description}`}>
+              <DataTable caption={description ? `${title}: ${description}` : title}>
                 <DataTableHeader>
                   <DataTableRow>
                     <DataTableHead>Name</DataTableHead>

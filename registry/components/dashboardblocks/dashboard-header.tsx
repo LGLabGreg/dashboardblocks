@@ -21,7 +21,7 @@ import { Switch } from '@/components/ui/switch'
 
 import { cn } from '@/lib/utils'
 
-type DateRangePreset = '24h' | 'today' | '7d' | '30d' | '90d'
+type DateRangePreset = '24h' | 'today' | '7d' | '30d' | '90d' | '12m'
 
 interface DateRange {
   end: Date
@@ -38,6 +38,7 @@ const DATE_RANGE_PRESETS: {
   { days: 7, label: 'Last 7 days', value: '7d' },
   { days: 30, label: 'Last 30 days', value: '30d' },
   { days: 90, label: 'Last 90 days', value: '90d' },
+  { days: 365, label: 'Last 12 months', value: '12m' },
 ]
 
 const DAY = 86_400_000
@@ -438,7 +439,7 @@ function DashboardHeaderTitle({
   return (
     <div className={cn('flex min-w-0 flex-col gap-0.5', className)}>
       <h2 className='text-2xl font-semibold tracking-tight'>{title}</h2>
-      {description && <p className='text-muted-foreground text-sm'>{description}</p>}
+      {description && <div className='text-muted-foreground text-sm'>{description}</div>}
     </div>
   )
 }

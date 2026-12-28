@@ -74,7 +74,7 @@ const DashboardHeader1 = (props: DashboardHeader1Props) => {
             <ExportMenu onExport={onExport} />
           </div>
         </div>
-        <p className='text-muted-foreground leading-relaxed'>
+        <div className='text-muted-foreground leading-relaxed'>
           Showing{' '}
           <DateRangePicker
             onValueChange={setPreset}
@@ -86,7 +86,7 @@ const DashboardHeader1 = (props: DashboardHeader1Props) => {
             , {formatDateRange(range)}
             {compare && `, compared with ${formatDateRange(getPreviousRange(range))}`}.
           </span>
-        </p>
+        </div>
       </div>
       <div className='flex flex-wrap items-center gap-2'>
         {filters.length > 0 && (

@@ -6,7 +6,6 @@ import {
   ActivityTime,
 } from '@/registry/components/dashboardblocks/activity-feed'
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -16,7 +15,7 @@ import { Icons } from '@/registry/components/dashboardblocks/icon'
 import { Tag } from '@/registry/components/dashboardblocks/tag'
 import { type Person, PersonAvatar } from '@/registry/components/dashboardblocks/team'
 import { IconPlaceholder } from '@/registry/icons/icon-placeholder'
-import { formatList, joinDetails } from '@/registry/lib/dashboardblocks/format'
+import { joinDetails } from '@/registry/lib/dashboardblocks/format'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -35,14 +34,13 @@ interface SocialEvent {
   author: Pick<Person, 'avatar' | 'name'>
   at: Date
   channel: string
-  description: string
+  description?: string
   id: string
   message?: SocialMessage
   platform: Platform
 }
 
 interface ActivityFeed5Props extends BlockStateProps {
-  /** Defaults to a sentence about where the events came from and what waits on you. */
   description?: string
   /** Newest first. Leave out, or pass none, to show the empty state. */
   events?: SocialEvent[]
@@ -128,23 +126,9 @@ const describeMessage = (message: SocialMessage) => [
   ...(message.replies ? [plural(message.replies, 'reply', 'replies')] : []),
 ]
 
-const summarize = (events: SocialEvent[]) => {
-  if (events.length === 0) return 'Nothing new from your tools.'
-  const sources = formatList(
-    (Object.keys(platformConfig) as Platform[])
-      .map((platform) => ({
-        count: events.filter((event) => event.platform === platform).length,
-        label: platformConfig[platform].label,
-      }))
-      .filter((source) => source.count > 0)
-      .map((source) => `${source.count} from ${source.label}`),
-  )
-  const waiting = events.filter((event) => event.action).length
-  return `${sources}${waiting > 0 ? `, ${waiting} waiting on you` : ''}.`
-}
-
 const ActivityFeed5 = (props: ActivityFeed5Props) => {
   const {
+    description,
     events = [],
     now,
     onAction,
@@ -154,7 +138,6 @@ const ActivityFeed5 = (props: ActivityFeed5Props) => {
     timeZone = 'UTC',
     title,
   } = props
-  const { description = summarize(events) } = props
   const state = getBlockState(status, events)
 
   return (
@@ -165,9 +148,9 @@ const ActivityFeed5 = (props: ActivityFeed5Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <BlockReady className='text-sm'>
+                {description && (
                   <p className='text-muted-foreground text-sm'>{description}</p>
-                </BlockReady>
+                )}
               </div>
               {onViewAll && (
                 <Button variant='outline' size='sm' onClick={onViewAll}>

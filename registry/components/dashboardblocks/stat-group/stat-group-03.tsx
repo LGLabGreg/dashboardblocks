@@ -151,14 +151,7 @@ const StatGroup3 = (props: StatGroup3Props) => {
   const [active, setActive] = useState<string>()
   const state = getBlockState(status, metrics)
 
-  const header = (
-    <header className='flex flex-col gap-0.5'>
-      <h2 className='font-semibold tracking-tight'>{title}</h2>
-      <p className='text-muted-foreground text-sm'>
-        {currentLabel} against {previousLabel}. Pick a metric to chart it by day.
-      </p>
-    </header>
-  )
+  const header = <h2 className='font-semibold tracking-tight'>{title}</h2>
 
   if (state) {
     return (

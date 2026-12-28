@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -10,7 +9,7 @@ import {
 import {
   type Person,
   PersonAvatar,
-  PresenceLabel,
+  presenceConfig,
 } from '@/registry/components/dashboardblocks/team'
 import { IconPlaceholder } from '@/registry/icons/icon-placeholder'
 import { formatRelativeTime } from '@/registry/lib/dashboardblocks/format'
@@ -95,14 +94,6 @@ const exampleProps: Team1Props = {
   title: 'Team members',
 }
 
-function summarize(members: Member[]) {
-  const online = members.filter((member) => member.presence === 'online').length
-  const away = members.filter((member) => member.presence === 'away').length
-  const people = `${members.length} ${members.length === 1 ? 'person' : 'people'}`
-  if (online === 0) return `${people}, nobody online right now.`
-  return `${people}, ${online} online now${away > 0 ? ` and ${away} away` : ''}.`
-}
-
 const Team1 = (props: Team1Props) => {
   const { description, members = [], now, onInvite, errorMessage, status, title } = props
   const state = getBlockState(status, members)
@@ -115,12 +106,8 @@ const Team1 = (props: Team1Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                {description ? (
+                {description && (
                   <p className='text-muted-foreground text-sm'>{description}</p>
-                ) : (
-                  <BlockReady className='text-sm'>
-                    <p className='text-muted-foreground text-sm'>{summarize(members)}</p>
-                  </BlockReady>
                 )}
               </div>
               <Button variant='outline' size='sm' onClick={onInvite}>
@@ -152,7 +139,9 @@ const Team1 = (props: Team1Props) => {
                         </span>
                       </div>
                       <span className='flex shrink-0 flex-col items-end text-xs'>
-                        <PresenceLabel presence={presence} className='text-xs' />
+                        <span className='text-muted-foreground'>
+                          {presenceConfig[presence].label}
+                        </span>
                         {presence !== 'online' && member.lastActive && (
                           <time
                             className='text-muted-foreground tabular-nums'

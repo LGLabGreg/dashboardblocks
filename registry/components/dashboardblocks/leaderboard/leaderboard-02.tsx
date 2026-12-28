@@ -1,5 +1,4 @@
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -38,7 +37,6 @@ interface SalesRep {
 
 interface Leaderboard2Props extends BlockStateProps {
   currency?: string
-  /** Defaults to a sentence about the leader and how many reps passed quota. */
   description?: string
   /** Leave out, or pass none, to show the empty state. */
   reps?: SalesRep[]
@@ -106,21 +104,10 @@ function getInitials(name: string) {
     .join('')
 }
 
-function summarize(reps: SalesRep[], format: (value: number) => string) {
-  const [first, second] = reps
-  if (!first) return 'No closed deals yet.'
-  const lead = second
-    ? `${first.name} leads with ${format(first.revenue)}, ${format(first.revenue - second.revenue)} ahead of ${second.name}.`
-    : `${first.name} leads with ${format(first.revenue)}.`
-  const past = reps.filter((rep) => rep.revenue >= rep.quota).length
-  return `${lead} ${past} of ${reps.length} ${reps.length === 1 ? 'rep' : 'reps'} ${past === 1 ? 'is' : 'are'} past quota.`
-}
-
 const Leaderboard2 = (props: Leaderboard2Props) => {
-  const { currency = 'USD', reps = [], errorMessage, status, title } = props
+  const { description, currency = 'USD', reps = [], errorMessage, status, title } = props
   const state = getBlockState(status, reps)
   const format = (value: number) => formatCurrency(value, { currency })
-  const { description = summarize(reps, format) } = props
   const scale = Math.max(...reps.map((rep) => rep.revenue / (rep.quota || 1)), 1)
 
   return (
@@ -130,9 +117,9 @@ const Leaderboard2 = (props: Leaderboard2Props) => {
           <section className='@container flex flex-col gap-3'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
             <BlockStateRows className='border-t' rows={5} />
             {!state && (

@@ -257,7 +257,7 @@ function UrgencyLabel({
   className?: string
   label?: string
   urgency: Urgency
-  variant?: 'badge' | 'text'
+  variant?: 'badge' | 'row' | 'text'
 }) {
   return (
     <StatusLabel tone={urgencyTones[urgency]} className={className} variant={variant}>
@@ -277,8 +277,8 @@ interface DueLabelProps {
   soonDays?: number
   /** @default 'UTC' */
   timeZone?: string
-  /** `badge` where it's the row's status, such as in a table. @default 'text' */
-  variant?: 'badge' | 'text'
+  /** `row` where it's the row's status, such as in a table. @default 'text' */
+  variant?: 'badge' | 'row' | 'text'
 }
 
 /** When a task is due, coloured by how close it is: `3 days overdue`, `Due today`, `Due tomorrow`, then `Due Dec 14`. */

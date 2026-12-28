@@ -8,6 +8,7 @@ import {
 } from '@/registry/components/dashboardblocks/chart'
 import {
   StatusLabel,
+  type StatusLabelProps,
   type StatusTone,
 } from '@/registry/components/dashboardblocks/status-label'
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
@@ -116,6 +117,7 @@ interface StatusIndicatorProps {
   hideLabel?: boolean
   label?: string
   status: StatusLevel
+  variant?: StatusLabelProps['variant']
 }
 
 function StatusIndicator({
@@ -123,6 +125,7 @@ function StatusIndicator({
   hideLabel = false,
   label,
   status,
+  variant,
 }: StatusIndicatorProps) {
   const config = statusConfig[status]
   return (
@@ -141,6 +144,7 @@ function StatusIndicator({
       ) : (
         <StatusLabel
           tone={config.tone}
+          variant={variant}
           indicator={
             <span
               aria-hidden

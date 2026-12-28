@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -88,20 +87,6 @@ const exampleProps: Inventory1Props = {
   title: 'Low stock',
 }
 
-const summarize = (items: StockItem[]) => {
-  const out = items.filter((item) => item.onHand <= 0).length
-  const late = items.filter((item) => {
-    const cover = getDaysOfCover(item.onHand, item.dailyDemand)
-    return cover > 0 && cover < item.leadTimeDays
-  }).length
-  const count = `${items.length} ${items.length === 1 ? 'item' : 'items'} at or near their reorder point`
-  const details = [
-    out > 0 && `${out} out of stock`,
-    late > 0 && `${late} running out before an order would arrive`,
-  ].filter(Boolean)
-  return details.length > 0 ? `${count}: ${details.join(', ')}.` : `${count}.`
-}
-
 const formatCover = (cover: number) =>
   cover === 0
     ? 'Out now'
@@ -110,9 +95,8 @@ const formatCover = (cover: number) =>
       : 'No demand'
 
 const Inventory1 = (props: Inventory1Props) => {
-  const { items = [], errorMessage, status, targetDays = 30, title } = props
+  const { description, items = [], errorMessage, status, targetDays = 30, title } = props
   const state = getBlockState(status, items)
-  const { description = summarize(items) } = props
   const sorted = [...items].sort(
     (a, b) =>
       getDaysOfCover(a.onHand, a.dailyDemand) - getDaysOfCover(b.onHand, b.dailyDemand),
@@ -127,9 +111,9 @@ const Inventory1 = (props: Inventory1Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
+              {description && (
                 <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              )}
             </header>
             <BlockStateRows className='border-t' rows={4} />
             {!state && (
@@ -149,7 +133,7 @@ const Inventory1 = (props: Inventory1Props) => {
                             {item.sku}
                           </span>
                         </div>
-                        <StockStatusLabel status={getStockStatus(item)} />
+                        <StockStatusLabel variant='row' status={getStockStatus(item)} />
                       </div>
                       <StockBar
                         capacity={capacity}

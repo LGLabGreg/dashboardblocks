@@ -5,7 +5,6 @@ import {
   SeverityLabel,
 } from '@/registry/components/dashboardblocks/alerts'
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -33,7 +32,6 @@ interface AlertItem {
 interface Alerts1Props extends BlockStateProps {
   /** Leave out, or pass none, to show the empty state. */
   alerts?: AlertItem[]
-  /** Defaults to a sentence counting what is still open. */
   description?: string
   now: Date
   onAcknowledge?: (id: string) => void
@@ -88,23 +86,22 @@ const exampleProps: Alerts1Props = {
   title: 'Alerts',
 }
 
-const summarize = (alerts: AlertItem[]) => {
-  if (alerts.length === 0) return 'All acknowledged.'
-  const critical = alerts.filter((alert) => alert.severity === 'critical').length
-  return critical > 0
-    ? `${alerts.length} open, ${critical} critical.`
-    : `${alerts.length} open.`
-}
-
 const Alerts1 = (props: Alerts1Props) => {
-  const { alerts = [], now, onAcknowledge, errorMessage, status, title } = props
+  const {
+    description,
+    alerts = [],
+    now,
+    onAcknowledge,
+    errorMessage,
+    status,
+    title,
+  } = props
   const [acknowledged, setAcknowledged] = useState<ReadonlySet<string>>(() => new Set())
   const [announcement, setAnnouncement] = useState('')
   const state = getBlockState(status, alerts)
   const isAcknowledged = (alert: AlertItem) =>
     alert.acknowledged || acknowledged.has(alert.id)
   const open = alerts.filter((alert) => !isAcknowledged(alert))
-  const { description = summarize(open) } = props
 
   const acknowledge = (alert: AlertItem) => {
     setAcknowledged((current) => new Set(current).add(alert.id))
@@ -126,9 +123,9 @@ const Alerts1 = (props: Alerts1Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <BlockReady className='text-sm'>
+                {description && (
                   <p className='text-muted-foreground text-sm'>{description}</p>
-                </BlockReady>
+                )}
               </div>
               <Button
                 variant='outline'
@@ -158,7 +155,11 @@ const Alerts1 = (props: Alerts1Props) => {
                     >
                       <div className='flex min-w-0 flex-col gap-0.5'>
                         <p className='text-sm'>
-                          <SeverityLabel className='mr-1.5' severity={alert.severity} />
+                          <SeverityLabel
+                            className='mr-1.5'
+                            severity={alert.severity}
+                            variant='row'
+                          />
                           <span
                             className={cn(
                               'font-medium break-words',

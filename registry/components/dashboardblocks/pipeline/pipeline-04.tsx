@@ -117,10 +117,7 @@ const Pipeline4 = (props: Pipeline4Props) => {
   })
   const teamForecast = rows.reduce((sum, row) => sum + row.forecast, 0)
   const teamQuota = rows.reduce((sum, row) => sum + row.quota, 0)
-  const covered = rows.filter((row) => row.forecast >= row.quota).length
-  const {
-    description = `Closed deals plus open ones weighted by stage; ${covered} of ${rows.length} reps ${covered === 1 ? 'is' : 'are'} on course for quota.`,
-  } = props
+  const { description = 'Closed deals plus open ones weighted by stage.' } = props
 
   return (
     <BlockStateProvider errorMessage={errorMessage} state={state}>

@@ -170,6 +170,41 @@ function getColumnLabel<TData extends RowData>(column: DataTableColumn<TData>) {
 
 const SORT_DIRECTION = { asc: 'ascending', desc: 'descending' } as const
 
+function DataTableSortIcon({ sorted }: { sorted: false | 'asc' | 'desc' }) {
+  const iconClassName = cn('size-3.5', !sorted && 'opacity-50')
+  return !sorted ? (
+    <IconPlaceholder
+      lucide='ArrowUpDownIcon'
+      tabler='IconArrowsUpDown'
+      hugeicons='ArrowUpDownIcon'
+      phosphor='ArrowsDownUpIcon'
+      remixicon='RiArrowUpDownLine'
+      aria-hidden
+      className={iconClassName}
+    />
+  ) : sorted === 'asc' ? (
+    <IconPlaceholder
+      lucide='ArrowUpIcon'
+      tabler='IconArrowUp'
+      hugeicons='ArrowUpIcon'
+      phosphor='ArrowUpIcon'
+      remixicon='RiArrowUpLine'
+      aria-hidden
+      className={iconClassName}
+    />
+  ) : (
+    <IconPlaceholder
+      lucide='ArrowDownIcon'
+      tabler='IconArrowDown'
+      hugeicons='ArrowDown01Icon'
+      phosphor='ArrowDownIcon'
+      remixicon='RiArrowDownLine'
+      aria-hidden
+      className={iconClassName}
+    />
+  )
+}
+
 interface DataTableSortButtonProps<TData extends RowData> {
   className?: string
   column: DataTableColumn<TData>
@@ -181,7 +216,6 @@ function DataTableSortButton<TData extends RowData>({
 }: DataTableSortButtonProps<TData>) {
   'use no memo'
   const sorted = column.getIsSorted()
-  const iconClassName = cn('size-3.5', !sorted && 'opacity-50')
 
   return (
     <button
@@ -195,37 +229,7 @@ function DataTableSortButton<TData extends RowData>({
       )}
     >
       {getColumnLabel(column)}
-      {!sorted ? (
-        <IconPlaceholder
-          lucide='ArrowUpDownIcon'
-          tabler='IconArrowsUpDown'
-          hugeicons='ArrowUpDownIcon'
-          phosphor='ArrowsDownUpIcon'
-          remixicon='RiArrowUpDownLine'
-          aria-hidden
-          className={iconClassName}
-        />
-      ) : sorted === 'asc' ? (
-        <IconPlaceholder
-          lucide='ArrowUpIcon'
-          tabler='IconArrowUp'
-          hugeicons='ArrowUpIcon'
-          phosphor='ArrowUpIcon'
-          remixicon='RiArrowUpLine'
-          aria-hidden
-          className={iconClassName}
-        />
-      ) : (
-        <IconPlaceholder
-          lucide='ArrowDownIcon'
-          tabler='IconArrowDown'
-          hugeicons='ArrowDown01Icon'
-          phosphor='ArrowDownIcon'
-          remixicon='RiArrowDownLine'
-          aria-hidden
-          className={iconClassName}
-        />
-      )}
+      <DataTableSortIcon sorted={sorted} />
     </button>
   )
 }
@@ -387,15 +391,18 @@ function focusTableNear(control: Element) {
 }
 
 function DataTableEmpty<TData extends RowData>({
+  noun = 'rows',
   table,
 }: {
+  /** What the rows are, such as `products`. */
+  noun?: string
   table: DataTableInstance<TData>
 }) {
   'use no memo'
   if (!getIsFiltered(table)) return <BlockStateText state='empty' />
   return (
     <span className='inline-flex flex-col items-center gap-2'>
-      No rows match your filters.
+      No {noun} match your filters.
       <Button
         variant='outline'
         size='sm'
@@ -781,6 +788,7 @@ export {
   createDataTableSelectColumn,
   DataTableColumnHead,
   DataTableContent,
+  DataTableEmpty,
   DataTableFacetFilter,
   dataTableFeatures,
   DataTablePagination,
@@ -788,6 +796,7 @@ export {
   DataTableSearch,
   DataTableSelectionBar,
   DataTableSortButton,
+  DataTableSortIcon,
   DataTableViewOptions,
   getColumnLabel,
   useDataTable,

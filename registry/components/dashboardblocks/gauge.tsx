@@ -10,8 +10,10 @@ import {
   StatusLabel,
   type StatusTone,
   statusToneClasses,
+  type StatusLabelProps,
 } from '@/registry/components/dashboardblocks/status-label'
 import { useReveal } from '@/registry/hooks/use-reveal'
+import { circleArc, circlePoint } from '@/registry/lib/dashboardblocks/circle'
 import { formatNumber } from '@/registry/lib/dashboardblocks/format'
 import type { ReactNode } from 'react'
 
@@ -126,20 +128,10 @@ const LABEL_GAP = 14
 
 const round = (value: number) => Math.round(value * 100) / 100
 
-function polar(angle: number, radius: number) {
-  const radians = (angle * Math.PI) / 180
-  return {
-    x: round(CENTER + radius * Math.sin(radians)),
-    y: round(CENTER - radius * Math.cos(radians)),
-  }
-}
+const polar = (angle: number, radius: number) => circlePoint(CENTER, radius, angle)
 
-function arcPath(startAngle: number, endAngle: number, radius: number) {
-  const start = polar(startAngle, radius)
-  const end = polar(endAngle, radius)
-  const largeArc = endAngle - startAngle > 180 ? 1 : 0
-  return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y}`
-}
+const arcPath = (startAngle: number, endAngle: number, radius: number) =>
+  circleArc(CENTER, radius, startAngle, endAngle)
 
 interface GaugeRange {
   from: number
@@ -649,13 +641,19 @@ function GaugeToneLabel({
   className,
   label,
   tone,
+  variant,
 }: {
   className?: string
   label: string
   tone: GaugeTone
+  variant?: StatusLabelProps['variant']
 }) {
   return (
-    <StatusLabel className={className} tone={gaugeToneConfig[tone].tone}>
+    <StatusLabel
+      variant={variant}
+      className={className}
+      tone={gaugeToneConfig[tone].tone}
+    >
       {label}
     </StatusLabel>
   )

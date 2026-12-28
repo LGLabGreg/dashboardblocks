@@ -24,7 +24,7 @@ interface Feedback2Props extends BlockStateProps {
 }
 
 const exampleProps: Feedback2Props = {
-  description: 'Mentions in reviews and support tickets from the last 30 days.',
+  description: 'Reviews and support tickets, last 30 days.',
   title: 'Sentiment by topic',
   topics: [
     { label: 'Ease of use', negative: 38, neutral: 71, positive: 412 },

@@ -134,11 +134,6 @@ const MetricList2 = (props: MetricList2Props) => {
     const change = getMetricChange(metric) ?? 0
     return metric.goodDirection === 'down' ? change < 0 : change > 0
   }
-  const total = sections.reduce((sum, section) => sum + section.metrics.length, 0)
-  const improving = sections.reduce(
-    (sum, section) => sum + section.metrics.filter(isBetter).length,
-    0,
-  )
   const state = getBlockState(
     status,
     sections.flatMap((section) => section.metrics),
@@ -152,13 +147,7 @@ const MetricList2 = (props: MetricList2Props) => {
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
               <BlockReady className='text-sm'>
-                <p className='text-muted-foreground text-sm'>
-                  {description}{' '}
-                  <span className='tabular-nums'>
-                    {improving} of {total}
-                  </span>{' '}
-                  metrics improved.
-                </p>
+                <p className='text-muted-foreground text-sm'>{description}</p>
               </BlockReady>
             </header>
             <BlockStateRows className='border-t' rows={6} />

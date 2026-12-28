@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -21,11 +20,7 @@ import {
 } from '@/registry/components/dashboardblocks/status'
 import { StatusLabel } from '@/registry/components/dashboardblocks/status-label'
 import { IconPlaceholder } from '@/registry/icons/icon-placeholder'
-import {
-  formatDate,
-  formatList,
-  formatNumber,
-} from '@/registry/lib/dashboardblocks/format'
+import { formatDate } from '@/registry/lib/dashboardblocks/format'
 import type { ReactNode } from 'react'
 
 import { Card, CardContent } from '@/components/ui/card'
@@ -164,30 +159,6 @@ const exampleProps: Status2Props = {
   title: 'Uptime',
 }
 
-const summarize = (services: ServiceUptime[]) => {
-  if (services.length === 0) return 'No services yet.'
-  const troubled = services.flatMap(({ name, status }) =>
-    status && status !== 'operational' && status !== 'unknown'
-      ? [`${name} ${statusConfig[status].phrase}`]
-      : [],
-  )
-  if (troubled.length > 0) {
-    const running = services.length - troubled.length
-    return `${formatNumber(running)} of ${formatNumber(services.length)} running normally. ${formatList(troubled)}.`
-  }
-  const rated = services.map((service) => ({
-    days: service.days.length,
-    name: service.name,
-    uptime: getUptime(service.days),
-  }))
-  const lowest = rated.reduce((low, service) =>
-    service.uptime < low.uptime ? service : low,
-  )
-  const period = `over the last ${lowest.days} days`
-  if (lowest.uptime >= 100) return `Every service was up the whole time ${period}.`
-  return `${lowest.name} had the lowest uptime ${period}, at ${formatUptime(lowest.uptime)}.`
-}
-
 const ROWS =
   'grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 @lg:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_3.75rem] @lg:gap-x-5'
 const ROW = 'col-span-full grid grid-cols-subgrid items-center gap-y-2.5'
@@ -216,8 +187,7 @@ function ServiceName({ service }: { service: ServiceUptime }) {
 }
 
 const Status2 = (props: Status2Props) => {
-  const { action, services = [], errorMessage, status, title } = props
-  const { description = summarize(services) } = props
+  const { action, description, services = [], errorMessage, status, title } = props
   const state = getBlockState(status, services)
 
   return (
@@ -228,11 +198,11 @@ const Status2 = (props: Status2Props) => {
             <header className='flex items-start justify-between gap-3'>
               <div className='flex min-w-0 flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <BlockReady className='text-sm'>
+                {description && (
                   <p className='text-muted-foreground text-sm text-pretty'>
                     {description}
                   </p>
-                </BlockReady>
+                )}
               </div>
               {action && <div className='shrink-0'>{action}</div>}
             </header>

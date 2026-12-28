@@ -32,7 +32,7 @@ interface Feedback1Props extends BlockStateProps {
 const exampleProps: Feedback1Props = {
   comparison: 'last quarter',
   counts: [86, 64, 171, 612, 1_491],
-  description: 'App Store and Google Play ratings from the last 90 days.',
+  description: 'Last 90 days.',
   previousAverage: 4.31,
   title: 'Ratings',
 }

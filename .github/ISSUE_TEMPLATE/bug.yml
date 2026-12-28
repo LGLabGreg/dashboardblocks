@@ -20,7 +20,7 @@ body:
       options:
         - Base UI
         - Radix UI
-        - React Aria
+        - UI SDK (beta)
   - type: textarea
     id: what
     attributes:

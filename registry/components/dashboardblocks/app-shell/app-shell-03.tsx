@@ -51,7 +51,9 @@ interface AppShell3Props {
   /** Adds "New workspace" to the workspace switcher. */
   onCreateWorkspace?: () => void
   onNotificationsClick?: () => void
+  /** Leave out to hide search. */
   onSearch?: () => void
+  /** Leave out to hide Sign out. */
   onSignOut?: () => void
   pathname: string
   /** `sidebar` puts search under the workspace switcher, for a header that holds other buttons; below `md`, where the sidebar is a sheet, and while it's collapsed, it stays in the header as an icon. @default 'header' */
@@ -71,6 +73,8 @@ interface AppShell3Props {
 const exampleProps: AppShell3Props = {
   breadcrumbs: [{ href: '#', label: 'Monitoring' }, { label: 'Events' }],
   notificationCount: 0,
+  onSearch: () => {},
+  onSignOut: () => {},
   pathname: '/events',
   sections: [
     {
@@ -271,8 +275,8 @@ const AppShell3 = (props: AppShell3Props) => {
     notificationCount,
     onCreateWorkspace,
     onNotificationsClick = () => {},
-    onSearch = () => {},
-    onSignOut = () => {},
+    onSearch,
+    onSignOut,
     pathname,
     searchIn = 'header',
     secondarySections,
@@ -286,7 +290,7 @@ const AppShell3 = (props: AppShell3Props) => {
   const [workspace, setWorkspace] = useState(workspaces[0]?.id ?? '')
 
   return (
-    <SidebarProvider>
+    <SidebarProvider className='print:[&_[data-slot=sidebar]]:hidden'>
       <Sidebar variant='inset'>
         <SidebarHeader>
           <WorkspaceSwitcher
@@ -296,7 +300,7 @@ const AppShell3 = (props: AppShell3Props) => {
             value={workspace}
             workspaces={workspaces}
           />
-          {searchIn === 'sidebar' && <SidebarSearch onOpen={onSearch} />}
+          {onSearch && searchIn === 'sidebar' && <SidebarSearch onOpen={onSearch} />}
         </SidebarHeader>
         <SidebarContent>
           <AppNav pathname={pathname} sections={sections} />
@@ -334,11 +338,12 @@ const AppShell3 = (props: AppShell3Props) => {
             items={breadcrumbs}
           />
           <div className='ml-auto flex items-center gap-2'>
-            {searchIn === 'header' ? (
-              <SearchButton onOpen={onSearch} />
-            ) : (
-              <HeaderSearch onOpen={onSearch} />
-            )}
+            {onSearch &&
+              (searchIn === 'header' ? (
+                <SearchButton onOpen={onSearch} />
+              ) : (
+                <HeaderSearch onOpen={onSearch} />
+              ))}
             {notificationCount !== undefined && (
               <NotificationsButton
                 count={notificationCount}
@@ -348,7 +353,7 @@ const AppShell3 = (props: AppShell3Props) => {
             {actions}
           </div>
         </AppHeader>
-        <div className='flex flex-1 flex-col gap-4 p-4 md:p-6'>
+        <div className='flex flex-1 flex-col gap-4 p-4 md:p-6 print:block print:p-0'>
           {children ?? <PagePlaceholder />}
         </div>
       </SidebarInset>

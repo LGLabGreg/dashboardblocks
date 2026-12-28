@@ -6,7 +6,6 @@ import {
   type BlockStateProps,
   getBlockState,
 } from '@/registry/components/dashboardblocks/block-state'
-import { getKPIChange } from '@/registry/components/dashboardblocks/kpi'
 import {
   Stat,
   StatChange,
@@ -34,8 +33,8 @@ interface SparklineMetric extends StatMetric {
 interface StatGroup2Props extends BlockStateProps {
   /** Follows each previous value, such as `the 14 days before`. @default 'the previous period' */
   comparison?: string
-  /** Defaults to a sentence saying how many metrics improved. */
-  description?: string
+  /** Defaults to what each change compares with; `null` leaves it out, where the page says it. */
+  description?: string | null
   /** Leave out, or pass none, to show the empty state. */
   metrics?: SparklineMetric[]
   /** How many metrics to sketch while loading. @default 4 */
@@ -103,16 +102,6 @@ const daysAgo = (count: number) =>
     return ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : `${ago} days ago`
   })
 
-function summarize(metrics: SparklineMetric[], comparison: string) {
-  const improved = metrics.filter((metric) => {
-    const change = getKPIChange(metric) ?? 0
-    return metric.goodDirection === 'down' ? change < 0 : change > 0
-  }).length
-  if (improved === metrics.length)
-    return `All ${improved} metrics improved on ${comparison}.`
-  return `${improved} of ${metrics.length} metrics improved on ${comparison}.`
-}
-
 const StatGroup2 = (props: StatGroup2Props) => {
   const {
     comparison = 'the previous period',
@@ -122,7 +111,7 @@ const StatGroup2 = (props: StatGroup2Props) => {
     status,
     title,
   } = props
-  const { description = summarize(metrics, comparison) } = props
+  const { description = `Compared with ${comparison}.` } = props
   const shown: SparklineMetric[] =
     status === 'loading'
       ? getStatPlaceholders(placeholders).map((metric) => ({
@@ -141,9 +130,11 @@ const StatGroup2 = (props: StatGroup2Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
-                <p className='text-muted-foreground text-sm'>{description}</p>
-              </BlockReady>
+              {description !== null && (
+                <BlockReady className='text-sm'>
+                  <p className='text-muted-foreground text-sm'>{description}</p>
+                </BlockReady>
+              )}
             </header>
             <StatGroup className='grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-4'>
               {shown.map((metric) => (

@@ -25,7 +25,7 @@ import { Card, CardContent } from '@/components/ui/card'
 interface Forecast3Props extends BlockStateProps {
   /** Leave out to show the empty state. */
   current?: number
-  description: string
+  description?: string
   elapsed: number
   formatter?: (value: number) => string
   target: number
@@ -35,7 +35,7 @@ interface Forecast3Props extends BlockStateProps {
 
 const exampleProps: Forecast3Props = {
   current: 38_420,
-  description: 'Month to date through Sep 25, projected at the daily run-rate.',
+  description: 'Month to date through Sep 25.',
   elapsed: 25,
   formatter: (value) => formatCurrency(value),
   target: 48_000,
@@ -77,7 +77,9 @@ const Forecast3 = (props: Forecast3Props) => {
             <header className='flex items-start justify-between gap-4'>
               <div className='flex flex-col gap-0.5'>
                 <h2 className='font-semibold tracking-tight'>{title}</h2>
-                <p className='text-muted-foreground text-sm'>{description}</p>
+                {description && (
+                  <p className='text-muted-foreground text-sm'>{description}</p>
+                )}
               </div>
               <ForecastStatusLabel status={status} />
             </header>

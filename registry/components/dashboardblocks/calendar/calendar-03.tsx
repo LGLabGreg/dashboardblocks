@@ -2,7 +2,6 @@
 
 import {
   BlockStateProvider,
-  BlockStateText,
   type BlockStateProps,
   getBlockState,
 } from '@/registry/components/dashboardblocks/block-state'
@@ -15,7 +14,6 @@ import {
   CalendarToolbar,
   CalendarWeekView,
   formatDayRange,
-  getEventDays,
   getEventsForDay,
   getWeekDays,
   startOfMonth,
@@ -298,17 +296,6 @@ const Calendar3 = (props: Calendar3Props) => {
   const selected = visible.find((event) => event.id === selectedId)
   const days = getWeekDays(anchor, weekStartsOn)
   const monthLabel = formatDate(month, 'month-long-year')
-  const [rangeStart, rangeEnd] =
-    view === 'month' ? [month, startOfMonth(month, 1)] : [days[0], addDays(days[6], 1)]
-  const inView = visible.filter((event) => {
-    const { first, last } = getEventDays(event, timeZone)
-    return first < rangeEnd && last >= rangeStart
-  }).length
-  const items = `${inView} ${inView === 1 ? 'item' : 'items'}`
-  const description =
-    hidden.length === 0
-      ? `${items} across ${calendars.length} calendars.`
-      : `${items}, with ${hidden.length} of ${calendars.length} calendars hidden.`
 
   const goTo = (day: Date) => {
     setAnchor(day)
@@ -335,7 +322,6 @@ const Calendar3 = (props: Calendar3Props) => {
       <section className='@container flex flex-col gap-4 [--calendar-surface:var(--color-background)]'>
         <CalendarToolbar
           title={view === 'month' ? monthLabel : formatDayRange(days[0], days[6])}
-          description={state ? <BlockStateText /> : description}
           onToday={() => goTo(today)}
           onPrevious={() => move(-1)}
           onNext={() => move(1)}

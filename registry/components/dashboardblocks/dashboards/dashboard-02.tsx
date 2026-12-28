@@ -192,7 +192,6 @@ function buildSaasData({ plan, preset }: Query, today: Date) {
       newBusiness,
       starting,
     },
-    movementSummary: `New business and expansion added ${formatCurrency(newBusiness + expansion, { compact: true })}; churn and downgrades took ${formatCurrency(churned + contraction, { compact: true })}.`,
     previousLabel: formatDateRange(previousRange),
     regions: REGIONS.map((region, index) => {
       const drift = (index - 1) * 0.01
@@ -236,7 +235,7 @@ const Dashboard2 = (props: Dashboard2Props) => {
             <ExportMenu disabled={status !== undefined || empty} onExport={() => {}} />
           </div>
           <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
-            <p className='text-muted-foreground min-w-0 leading-relaxed'>
+            <div className='text-muted-foreground min-w-0 leading-relaxed'>
               Showing{' '}
               <DateRangePicker
                 onValueChange={(preset) => update({ preset })}
@@ -249,7 +248,7 @@ const Dashboard2 = (props: Dashboard2Props) => {
                 , {formatDateRange(range)}, compared with{' '}
                 {formatDateRange(getPreviousRange(range))}.
               </span>
-            </p>
+            </div>
             <div className='flex flex-wrap items-center gap-2'>
               {query.plan && (
                 <FilterChip
@@ -296,7 +295,6 @@ const Dashboard2 = (props: Dashboard2Props) => {
             <Billing1
               errorMessage={errorMessage}
               status={status}
-              description={status || empty ? '' : data.movementSummary}
               movement={empty ? undefined : data.movement}
               title='MRR movement'
             />
@@ -321,7 +319,6 @@ const Dashboard2 = (props: Dashboard2Props) => {
           <Retention3
             errorMessage={errorMessage}
             status={status}
-            description='The latest cohort, against the one before.'
             milestones={empty ? [] : data.retention}
             title='Retention milestones'
           />

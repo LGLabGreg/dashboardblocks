@@ -1,5 +1,37 @@
 # dashboardblocks
 
+## 1.30.0
+
+### Minor Changes
+
+- ca31c1f: `forms`: `SaveBar` takes `leaving`, which asks before someone leaves with changes unsaved.
+- fce4007: `link`: `LinkProvider` takes a `basePath`, put before every app path, for blocks shown under a path such as `/store`. Links in a model's reply (`ai-sources`) follow it too, and `useLinkHref` gives the same href for an anchor of your own. `app-shell-01`: `homeHref` makes the workspace's name a link to your first page. Every app shell shows search and Sign out only when you pass `onSearch` and `onSignOut`, so pass them to keep both.
+- 60d43a8: `app-shell`: the user menu's `theme` takes `system: false`, for a switch with Light and Dark only.
+- f1cf026: `dashboard-header`: `DateRangePicker` offers the last 12 months, with `'12m'` in `presets`.
+- 4befcdd: Every block also installs into UI SDK projects, in beta. The React Aria blocks are no longer updated; the ones already published still install.
+
+### Patch Changes
+
+- 77d5077: `app-shell`: printing a page leaves out the sidebar and the top bar, in every shell.
+- 5e79d97: `chart`: installs `react-is`, which Recharts needs and npm leaves out in a TanStack Start project.
+- 0d64b15: `use-animated-number`, `realtime`: a number that counts up no longer flashes a negative value on its first frame.
+- fe3c7f3: `calendar`: the week view takes `getEventProps`, `eventInset`, `renderAbove`, `renderBehind` and `renderDayHeader`, so a calendar of your own can draw over it. `option-select`: an option takes a `detail`, shown muted after its label in the menu only. In the week view, a short event's name comes before its time when both don't fit.
+- d534678: `app-shell-01` and `app-shell-02`: a page with no breadcrumbs shows no lone divider in the header.
+- 124b373: `format`: `formatPoints` writes `1 pt`, not `1 pts`, for a value that rounds to one.
+- 5bbc056: `format`: `formatDuration` takes `tenthsOfDays` with the `rough` style, to write `12.6 days` where a tenth of a day matters.
+- 77d5077: `table`: `DataTableStateRows` takes `selectable` to leave room for a tick box, and `fit` to keep its loading rows inside the widths the headings set.
+- ca31c1f: `app-shell`: a long name in the breadcrumbs is cut short instead of making the page scroll sideways.
+- 610e6bd: Muted text in a highlighted table row is dark enough to read, and `formatDate` writes a zero offset as `GMT` in every browser.
+- b5239d9: `chart`: the value axis is 8px wider, so a label such as `$110K` or `367.5K` no longer loses its first character.
+- 64394d0: `status-label`: `variant='row'` for a list or a table draws a badge only for `warning` and `bad`, and plain muted text for every other state, so the badges left are the rows that need a look. Data Table, Billing, Goals, Inventory, Alerts, Deployments, Metric List, Security, Settings, Status, Insights, Record Detail and States use it.
+- eb73599: Headers no longer repeat a number, a label or a list the block already shows, and `description` is optional on more blocks. `stat-group-02` takes `description={null}` to leave its line out. In `geo-02`, `goals-02` and Data Table's inline bars a row shows an amount and a bar, without the percentage. `usage-meter-05` and `files-03` drop the percentage beside each amount, and `files-03` no longer takes `plan`. In the Frame card style, a block with a title and no sentence starts at the top of its card, without an empty gap.
+- 0f78759: Settings and Security blocks drop the sentences that repeated their titles, badges and rows, and their `description` is optional. Page Header takes `description={null}` to leave the line out.
+  
+  A settings row's buttons wrap on a phone instead of running off the screen.
+- 77d5077: `status-label`: `variant='row'` for a status in a list or a table, a badge only while it needs a look.
+- 6539170: `app-shell`: the search field is narrower on a tablet, so the breadcrumbs beside it keep their names.
+- 32a8c55: `value-change`: the arrow points from the old value to the new one on right-to-left pages.
+
 ## 1.29.1
 
 ### Patch Changes

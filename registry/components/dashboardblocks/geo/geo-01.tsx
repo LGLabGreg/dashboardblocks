@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  BlockReady,
   BlockStateProvider,
   BlockStateRows,
   type BlockStateProps,
@@ -94,6 +93,7 @@ const exampleProps: Geo1Props = {
 
 const Geo1 = (props: Geo1Props) => {
   const {
+    description,
     formatter = currency,
     errorMessage,
     status,
@@ -111,16 +111,6 @@ const Geo1 = (props: Geo1Props) => {
     formatPercent(total > 0 ? value / total : 0, { maximumFractionDigits: 0 })
   const rankedValues = ranked.map((tile) => values[tile.id])
   const max = rankedValues[0] ?? 1
-  const {
-    description = top.length > 0
-      ? `${top
-          .slice(0, 3)
-          .map((tile) => tile.name)
-          .join(', ')} bring in ${share(
-          top.slice(0, 3).reduce((sum, tile) => sum + values[tile.id], 0),
-        )} of ${valueLabel.toLowerCase()}.`
-      : undefined,
-  } = props
   const state = getBlockState(status, ranked)
 
   return (
@@ -130,11 +120,9 @@ const Geo1 = (props: Geo1Props) => {
           <section className='@container flex flex-col gap-4'>
             <header className='flex flex-col gap-0.5'>
               <h2 className='font-semibold tracking-tight'>{title}</h2>
-              <BlockReady className='text-sm'>
-                {description && (
-                  <p className='text-muted-foreground text-sm'>{description}</p>
-                )}
-              </BlockReady>
+              {description && (
+                <p className='text-muted-foreground text-sm'>{description}</p>
+              )}
             </header>
             <div className='flex flex-col gap-6 border-t pt-4 @2xl:flex-row @2xl:items-start'>
               <TileMap

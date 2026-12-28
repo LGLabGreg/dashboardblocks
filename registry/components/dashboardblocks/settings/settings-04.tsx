@@ -40,7 +40,7 @@ interface Integration {
 }
 
 interface Settings4Props extends BlockStateProps {
-  description: string
+  description?: string
   /** Leave out, or pass none, to show the empty state. */
   integrations?: Integration[]
   onConfigure?: (id: string) => void
@@ -50,7 +50,6 @@ interface Settings4Props extends BlockStateProps {
 }
 
 const exampleProps: Settings4Props = {
-  description: 'Send alerts and reports to the tools your team already uses.',
   integrations: [
     {
       category: 'Messaging',
@@ -161,8 +160,6 @@ const Settings4 = (props: Settings4Props) => {
     },
   ]
 
-  const attention = integrations.filter(needsAttention).length
-
   return (
     <BlockStateProvider
       errorMessage={errorMessage}
@@ -171,18 +168,7 @@ const Settings4 = (props: Settings4Props) => {
       <section className='@container flex flex-col gap-3'>
         <header className='flex flex-col gap-0.5'>
           <h2 className='font-semibold tracking-tight'>{title}</h2>
-          <p className='text-muted-foreground text-sm'>
-            {description}
-            {ready && (
-              <>
-                {' '}
-                {connected.length} of {integrations.length} connected
-                {attention > 0 &&
-                  `, ${attention} ${attention === 1 ? 'needs' : 'need'} attention`}
-                .
-              </>
-            )}
-          </p>
+          {description && <p className='text-muted-foreground text-sm'>{description}</p>}
         </header>
         <Tabs value={filter} onValueChange={(value) => setFilter(value as Filter)}>
           <TabsList>

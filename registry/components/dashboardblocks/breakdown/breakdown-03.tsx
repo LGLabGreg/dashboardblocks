@@ -21,6 +21,7 @@ import {
 } from '@/registry/components/dashboardblocks/chart'
 import { KPIValue } from '@/registry/components/dashboardblocks/kpi'
 import { formatNumber, joinDetails } from '@/registry/lib/dashboardblocks/format'
+import { roundToTotal } from '@/registry/lib/dashboardblocks/round-to-total'
 import { useState } from 'react'
 import { Scatter, ScatterChart, Tooltip, XAxis, YAxis } from 'recharts'
 
@@ -61,18 +62,10 @@ interface Square {
 function toCells(segments: BreakdownSegment[]) {
   const total = getTotal(segments)
   if (total === 0) return segments.map(() => 0)
-  const exact = segments.map((segment) => (Math.max(0, segment.value) / total) * CELLS)
-  const counts = exact.map(Math.floor)
-  let remaining = CELLS - counts.reduce((sum, count) => sum + count, 0)
-  const order = exact
-    .map((value, index) => ({ index, remainder: value - Math.floor(value) }))
-    .sort((a, b) => b.remainder - a.remainder)
-  for (const { index } of order) {
-    if (remaining <= 0) break
-    counts[index] += 1
-    remaining -= 1
-  }
-  return counts
+  return roundToTotal(
+    segments.map((segment) => (Math.max(0, segment.value) / total) * CELLS),
+    CELLS,
+  )
 }
 
 const Breakdown3 = (props: Breakdown3Props) => {

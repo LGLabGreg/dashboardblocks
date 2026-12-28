@@ -31,7 +31,7 @@ interface Flow4Props extends BlockStateProps {
 }
 
 const exampleProps: Flow4Props = {
-  description: 'The most common routes through the site, last 30 days.',
+  description: 'Last 30 days.',
   goal: 'Signed up',
   paths: [
     { converted: 1_020, count: 6_480, steps: ['Home', 'Pricing', 'Sign up'] },

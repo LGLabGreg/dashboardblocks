@@ -23,7 +23,9 @@ interface AppShell4Props {
   links: NavLink[]
   notificationCount: number
   onNotificationsClick?: () => void
+  /** Leave out to hide search. */
   onSearch?: () => void
+  /** Leave out to hide Sign out. */
   onSignOut?: () => void
   pathname: string
   title: string
@@ -41,6 +43,8 @@ const exampleProps: AppShell4Props = {
     { href: '/usage', title: 'Usage' },
     { href: '/settings', title: 'Settings' },
   ],
+  onSearch: () => {},
+  onSignOut: () => {},
   notificationCount: 2,
   pathname: '/deployments',
   title: 'Deployments',
@@ -82,8 +86,8 @@ const AppShell4 = (props: AppShell4Props) => {
     links,
     notificationCount,
     onNotificationsClick = () => {},
-    onSearch = () => {},
-    onSignOut = () => {},
+    onSearch,
+    onSignOut,
     pathname,
     title,
     user,
@@ -92,7 +96,7 @@ const AppShell4 = (props: AppShell4Props) => {
 
   return (
     <div className='flex min-h-svh w-full flex-col'>
-      <header className='bg-background sticky top-0 z-10 border-b'>
+      <header className='bg-background sticky top-0 z-10 border-b print:hidden'>
         <div className='flex h-14 items-center gap-2 px-4 md:px-6'>
           <Link href='/' className='flex items-center gap-2 text-sm font-medium'>
             <BrandMark>
@@ -107,7 +111,7 @@ const AppShell4 = (props: AppShell4Props) => {
             <span className='max-sm:sr-only'>Orbit</span>
           </Link>
           <div className='ml-auto flex items-center gap-2'>
-            <SearchButton onOpen={onSearch} />
+            {onSearch && <SearchButton onOpen={onSearch} />}
             <NotificationsButton
               count={notificationCount}
               onClick={onNotificationsClick}
@@ -117,7 +121,7 @@ const AppShell4 = (props: AppShell4Props) => {
         </div>
         <TopNav className='px-2 md:px-4' items={links} pathname={pathname} />
       </header>
-      <main className='flex flex-1 flex-col gap-6 p-4 md:p-6'>
+      <main className='flex flex-1 flex-col gap-6 p-4 md:p-6 print:p-0'>
         <div className='flex flex-col gap-0.5'>
           <h1 className='text-2xl font-semibold tracking-tight'>{title}</h1>
           {description && (
