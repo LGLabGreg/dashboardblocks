@@ -1,5 +1,18 @@
 # dashboardblocks
 
+## 1.31.0
+
+### Minor Changes
+
+- 4fc3e2f: `kanban`: `KanbanBoard` takes `headingLevel`, so column headings sit right under a page's title.
+- 79c1d94: `kanban`: a board can group its cards into rows as well as columns, such as one per person. A card moves between rows by mouse, touch or keyboard, and a row folds to its heading. `kanban`, `kanban-01` to `kanban-03`: white cards with a border on light grey columns, columns that share the width when they fit (for a fixed width, give a column `flex-none w-80`), a Move menu that shows on hover, and people's photos through `avatars`; a dragged card stays exactly under the pointer; no scroll bar flashes beside the board while cards make room; a long title wraps, dragging near an edge no longer scrolls past the last column, and focus stays on a card moved by keyboard. `pipeline`, `pipeline-01`: the same cards, columns and Move menu as Kanban, from a new shared `board-parts`. `shortcut-button`: Escape during a drag cancels the drag, and no longer also presses a button that listens for it. `comments`: focus stays in the box after a comment is sent. `app-shell`: a header that sticks below the app's own header knows its height.
+
+### Patch Changes
+
+- 4fc3e2f: `ai-markdown`: type-checks in projects whose TypeScript `lib` is ES2022, such as new TanStack Start and React Router ones.
+- 4fc3e2f: `app-shell`: when one sidebar link sits inside another's section, such as Projects and one project under it, only the closest one is marked as open, in the top bar too. Two links with the same title no longer clash.
+- 4fc3e2f: `shortcut-button`: a button in a dialog that is closing no longer hears its key.
+
 ## 1.30.0
 
 ### Minor Changes

@@ -634,6 +634,15 @@
       ]
     },
     {
+      "name": "board-parts",
+      "type": "registry:component",
+      "title": "Board Parts",
+      "description": "The look every board of cards in columns shares: its columns, cards, open card, Move button and loading cards.",
+      "registryDependencies": [
+        "@dashboardblocks/board-parts"
+      ]
+    },
+    {
       "name": "value-change",
       "type": "registry:component",
       "title": "Value Change",
@@ -667,6 +676,15 @@
       "description": "Runs a request and reads a throw as a refusal that says to check the connection, since a refusal resolves.",
       "registryDependencies": [
         "@dashboardblocks/attempt"
+      ]
+    },
+    {
+      "name": "closing-popup",
+      "type": "registry:lib",
+      "title": "Closing Popup",
+      "description": "The selector for a dialog or popover that is animating out, the same in Base UI, Radix UI and UI SDK.",
+      "registryDependencies": [
+        "@dashboardblocks/closing-popup"
       ]
     },
     {

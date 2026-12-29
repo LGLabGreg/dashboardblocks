@@ -100,7 +100,7 @@ function lex(text: string, streaming: boolean) {
     streaming ? completeMarkdown(text) : text,
   )
   if (!streaming) return tokens
-  const last = tokens.findLast((token) => token.type !== 'space')
+  const last = tokens.filter((token) => token.type !== 'space').at(-1)
   // A table's first row reads as text until the line under it arrives.
   if (last?.type === 'paragraph' && last.raw.trimStart().startsWith('|')) {
     return tokens.slice(0, tokens.lastIndexOf(last))
@@ -347,7 +347,7 @@ function renderListItem(item: Tokens.ListItem, context: RenderContext, key: stri
 }
 
 function lastToken(tokens: Token[]): Token | undefined {
-  const last = tokens.findLast((token) => token.type !== 'space')
+  const last = tokens.filter((token) => token.type !== 'space').at(-1)
   if (!last) return undefined
   const children =
     last.type === 'list'

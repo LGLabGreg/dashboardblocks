@@ -822,7 +822,12 @@ export const components: Registry['items'] = [
     title: 'Pipeline',
     description:
       'Primitives for pipelines of work in flight: stage summaries with count, value and weighted value, days in stage with a stuck state, a stage header, an item card, an owner with their photo and age formatting.',
-    registryDependencies: [registryUrl('link'), registryUrl('tag'), registryUrl('team')],
+    registryDependencies: [
+      registryUrl('board-parts'),
+      registryUrl('link'),
+      registryUrl('tag'),
+      registryUrl('team'),
+    ],
     files: [
       {
         path: 'registry/components/dashboardblocks/pipeline.tsx',
@@ -1121,6 +1126,20 @@ export const components: Registry['items'] = [
     ],
   },
   {
+    name: 'board-parts',
+    type: 'registry:component',
+    title: 'Board Parts',
+    description:
+      'The look every board of cards in columns shares: its columns, cards, open card, Move button and loading cards.',
+    registryDependencies: [registryUrl('block-state')],
+    files: [
+      {
+        path: 'registry/components/dashboardblocks/board-parts.tsx',
+        type: 'registry:component',
+      },
+    ],
+  },
+  {
     name: 'value-change',
     type: 'registry:component',
     title: 'Value Change',
@@ -1173,6 +1192,19 @@ export const components: Registry['items'] = [
     ],
   },
   {
+    name: 'closing-popup',
+    type: 'registry:lib',
+    title: 'Closing Popup',
+    description:
+      'The selector for a dialog or popover that is animating out, the same in Base UI, Radix UI and UI SDK.',
+    files: [
+      {
+        path: 'registry/lib/dashboardblocks/closing-popup.ts',
+        type: 'registry:lib',
+      },
+    ],
+  },
+  {
     name: 'circle',
     type: 'registry:lib',
     title: 'Circle',
@@ -1204,7 +1236,7 @@ export const components: Registry['items'] = [
     title: 'Shortcut Button',
     description:
       'A button whose tooltip shows its label and its keyboard shortcut. With `listen`, the key presses it from anywhere on the page, except while someone types or a menu or dialog is open.',
-    registryDependencies: ['button', 'kbd', 'tooltip'],
+    registryDependencies: ['button', 'kbd', 'tooltip', registryUrl('closing-popup')],
     files: [
       {
         path: 'registry/components/dashboardblocks/shortcut-button.tsx',
@@ -1425,6 +1457,7 @@ export const components: Registry['items'] = [
       registryUrl('tag'),
       registryUrl('status-label'),
       registryUrl('block-state'),
+      registryUrl('board-parts'),
     ],
     files: [
       {

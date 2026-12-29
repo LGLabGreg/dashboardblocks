@@ -10,9 +10,12 @@ import {
   BlockStateRows,
   BlockStateText,
   type BlockStateProps,
-  Skeleton,
   getBlockState,
 } from '@/registry/components/dashboardblocks/block-state'
+import {
+  BoardCardSkeletons,
+  boardLook,
+} from '@/registry/components/dashboardblocks/board-parts'
 import {
   PipelineCard,
   type PipelineItem,
@@ -331,7 +334,7 @@ const Pipeline1 = (props: Pipeline1Props) => {
             aria-label={`${title} board`}
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must be focusable so keyboard users can reach the columns that don't fit
             tabIndex={0}
-            className='focus-visible:ring-ring/50 relative flex snap-x snap-mandatory gap-4 overflow-x-auto outline-none [scrollbar-width:thin] focus-visible:ring-3'
+            className='focus-visible:ring-ring/50 relative flex snap-x snap-mandatory items-start gap-3 overflow-x-auto outline-none [scrollbar-width:thin] focus-visible:ring-3'
           >
             <BlockStateText className='sr-only' />
             {summaries.map((stage, index) => {
@@ -342,7 +345,8 @@ const Pipeline1 = (props: Pipeline1Props) => {
                   key={stage.id}
                   aria-labelledby={headingId}
                   className={cn(
-                    'w-full shrink-0 snap-start flex-col gap-3 border-t pt-3 @2xl:flex @2xl:w-64 @4xl:w-auto @4xl:min-w-0 @4xl:flex-1',
+                    boardLook.column,
+                    'w-full gap-3 @2xl:flex @2xl:w-64 @4xl:w-auto @4xl:min-w-0 @4xl:flex-1',
                     shownStage === stage.id ? 'flex' : 'hidden',
                   )}
                 >
@@ -360,10 +364,7 @@ const Pipeline1 = (props: Pipeline1Props) => {
                     }
                   />
                   {state === 'loading' ? (
-                    <div className='flex flex-col gap-2'>
-                      <Skeleton className='h-24 rounded-xl' />
-                      <Skeleton className='h-24 rounded-xl' />
-                    </div>
+                    <BoardCardSkeletons />
                   ) : stageItems.length > 0 ? (
                     <ul aria-labelledby={headingId} className='flex flex-col gap-2'>
                       {stageItems.map((item) => {
@@ -423,7 +424,12 @@ function MoveMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button aria-label={`Move ${item.title}`} size='icon-xs' variant='ghost' />
+          <Button
+            aria-label={`Move ${item.title}`}
+            className={boardLook.cardMenu}
+            size='icon-xs'
+            variant='ghost'
+          />
         }
       >
         <IconPlaceholder

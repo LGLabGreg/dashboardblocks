@@ -912,6 +912,7 @@
       "title": "Pipeline",
       "description": "Primitives for pipelines of work in flight: stage summaries with count, value and weighted value, days in stage with a stuck state, a stage header, an item card, an owner with their photo and age formatting.",
       "registryDependencies": [
+        "https://www.dashboardblocks.com/r/ui-sdk/board-parts.json",
         "https://www.dashboardblocks.com/r/ui-sdk/link.json",
         "https://www.dashboardblocks.com/r/ui-sdk/tag.json",
         "https://www.dashboardblocks.com/r/ui-sdk/team.json"
@@ -1245,6 +1246,22 @@
       ]
     },
     {
+      "name": "board-parts",
+      "type": "registry:component",
+      "title": "Board Parts",
+      "description": "The look every board of cards in columns shares: its columns, cards, open card, Move button and loading cards.",
+      "registryDependencies": [
+        "https://www.dashboardblocks.com/r/ui-sdk/block-state.json"
+      ],
+      "files": [
+        {
+          "path": "registry/components/dashboardblocks/board-parts.tsx",
+          "type": "registry:component",
+          "target": "@components/dashboardblocks/board-parts.tsx"
+        }
+      ]
+    },
+    {
       "name": "value-change",
       "type": "registry:component",
       "title": "Value Change",
@@ -1297,6 +1314,19 @@
       ]
     },
     {
+      "name": "closing-popup",
+      "type": "registry:lib",
+      "title": "Closing Popup",
+      "description": "The selector for a dialog or popover that is animating out, the same in Base UI, Radix UI and UI SDK.",
+      "files": [
+        {
+          "path": "registry/lib/dashboardblocks/closing-popup.ts",
+          "type": "registry:lib",
+          "target": "@lib/dashboardblocks/closing-popup.ts"
+        }
+      ]
+    },
+    {
       "name": "circle",
       "type": "registry:lib",
       "title": "Circle",
@@ -1330,7 +1360,8 @@
       "registryDependencies": [
         "button",
         "kbd",
-        "tooltip"
+        "tooltip",
+        "https://www.dashboardblocks.com/r/ui-sdk/closing-popup.json"
       ],
       "files": [
         {
@@ -1580,7 +1611,8 @@
         "https://www.dashboardblocks.com/r/ui-sdk/schedule.json",
         "https://www.dashboardblocks.com/r/ui-sdk/tag.json",
         "https://www.dashboardblocks.com/r/ui-sdk/status-label.json",
-        "https://www.dashboardblocks.com/r/ui-sdk/block-state.json"
+        "https://www.dashboardblocks.com/r/ui-sdk/block-state.json",
+        "https://www.dashboardblocks.com/r/ui-sdk/board-parts.json"
       ],
       "files": [
         {
@@ -4929,6 +4961,7 @@
         "https://www.dashboardblocks.com/r/ui-sdk/announcements.json",
         "https://www.dashboardblocks.com/r/ui-sdk/attempt.json",
         "https://www.dashboardblocks.com/r/ui-sdk/block-state.json",
+        "https://www.dashboardblocks.com/r/ui-sdk/board-parts.json",
         "https://www.dashboardblocks.com/r/ui-sdk/format.json",
         "https://www.dashboardblocks.com/r/ui-sdk/pipeline.json",
         "https://www.dashboardblocks.com/r/ui-sdk/tag.json"
@@ -8293,7 +8326,7 @@
           "calendar-01"
         ],
         "component": "Kanban1",
-        "props": "{ columns: { color?: string; icon?: ReactNode; id: string; title: string; wipLimit?: number }[]; doneColumn: string; issues?: { assignees: string[]; attachments?: number; comments?: number; due?: Date; key: string; labels: { name: string; tone?: \"success\" | \"warning\" | \"danger\" | \"info\" | \"neutral\" | \"accent\" }[]; priority: \"low\" | \"high\" | \"medium\" | \"urgent\"; subtasks?: { done: number; total: number }; column: string; id: string; title: string }[]; now: Date; onMove?: (id: string, column: string, index: number) => void; period: string; project: string; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ avatars?: Record<string, string>; columns: { color?: string; icon?: ReactNode; id: string; title: string; wipLimit?: number }[]; doneColumn: string; issues?: { assignees: string[]; attachments?: number; comments?: number; due?: Date; key: string; labels: { name: string; tone?: \"success\" | \"warning\" | \"danger\" | \"info\" | \"neutral\" | \"accent\" }[]; priority: \"low\" | \"high\" | \"medium\" | \"urgent\"; subtasks?: { done: number; total: number }; column: string; id: string; row?: string; title: string }[]; now: Date; onMove?: (id: string, column: string, index: number) => void; period: string; project: string; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A sprint board of issues in columns with labels, assignees, due dates and priorities, and warnings when a column passes its limit."
     },
@@ -8321,7 +8354,7 @@
           "funnel-01"
         ],
         "component": "Kanban2",
-        "props": "{ closedColumns: { lost: string; won: string }; columns: { color?: string; icon?: ReactNode; id: string; title: string; wipLimit?: number }[]; deals?: { description: string; nextStep: string; nextStepAt: Date; owner: string; value: number; column: string; id: string; title: string }[]; now: Date; onMove?: (id: string, column: string, index: number) => void; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ avatars?: Record<string, string>; closedColumns: { lost: string; won: string }; columns: { color?: string; icon?: ReactNode; id: string; title: string; wipLimit?: number }[]; deals?: { description: string; nextStep: string; nextStepAt: Date; owner: string; value: number; column: string; id: string; row?: string; title: string }[]; now: Date; onMove?: (id: string, column: string, index: number) => void; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A sales board of deals in columns, each column showing its total value and each deal its next step."
     },
@@ -8348,7 +8381,7 @@
           "status-01"
         ],
         "component": "Kanban3",
-        "props": "{ columns: { color?: string; icon?: ReactNode; id: string; title: string; wipLimit?: number }[]; now: Date; onAdd?: (ticket: { assignee?: string; channel: \"email\" | \"chat\"; customer?: string; number: number; priority: \"low\" | \"high\" | \"medium\" | \"urgent\"; slaDueAt: Date; column: string; id: string; title: string }) => Promise<void>; onMove?: (id: string, column: string, index: number) => void; pausedColumns: string[]; slaHours: number; tickets?: { assignee?: string; channel: \"email\" | \"chat\"; customer?: string; number: number; priority: \"low\" | \"high\" | \"medium\" | \"urgent\"; slaDueAt: Date; column: string; id: string; title: string }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
+        "props": "{ avatars?: Record<string, string>; columns: { color?: string; icon?: ReactNode; id: string; title: string; wipLimit?: number }[]; now: Date; onAdd?: (ticket: { assignee?: string; channel: \"email\" | \"chat\"; customer?: string; number: number; priority: \"low\" | \"high\" | \"medium\" | \"urgent\"; slaDueAt: Date; column: string; id: string; row?: string; title: string }) => Promise<void>; onMove?: (id: string, column: string, index: number) => void; pausedColumns: string[]; slaHours: number; tickets?: { assignee?: string; channel: \"email\" | \"chat\"; customer?: string; number: number; priority: \"low\" | \"high\" | \"medium\" | \"urgent\"; slaDueAt: Date; column: string; id: string; row?: string; title: string }[]; title: string; errorMessage?: string; status?: \"loading\" | \"error\" }"
       },
       "description": "A support queue of tickets with priority and time left to their SLA, where a full column refuses more tickets."
     },

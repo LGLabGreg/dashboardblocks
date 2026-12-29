@@ -1,5 +1,6 @@
 'use client'
 
+import { CLOSING_POPUP } from '@/registry/lib/dashboardblocks/closing-popup'
 import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -18,8 +19,9 @@ const KEY_NAMES: Record<string, string> = { Escape: 'Esc' }
 const OWNS_ITS_KEYS =
   'input, textarea, select, [contenteditable], [role=dialog], [role=alertdialog], [role=menu], [role=listbox], [data-key-scope]'
 
-/** Whether the key press goes to a field, menu or dialog that uses keys itself, so a page-wide shortcut leaves it. A dialog that holds the button keeps its shortcut. */
+/** Whether the key press goes to a field, menu or dialog that uses keys itself, so a page-wide shortcut leaves it. A dialog that holds the button keeps its shortcut. While something is dragged, Escape cancels that. */
 function ownsItsKeys(event: KeyboardEvent, button?: HTMLElement | null) {
+  if (event.key === 'Escape' && document.querySelector('[data-dragging]')) return true
   if (!(event.target instanceof Element)) return false
   const owner = event.target.closest(OWNS_ITS_KEYS)
   if (owner === null) return false
@@ -62,6 +64,7 @@ function usePressOnKey(
         return
       if (event.metaKey || event.ctrlKey || event.altKey) return
       if (ownsItsKeys(event, button.current)) return
+      if (button.current?.parentElement?.closest(CLOSING_POPUP)) return
       event.preventDefault()
       button.current?.click()
     }

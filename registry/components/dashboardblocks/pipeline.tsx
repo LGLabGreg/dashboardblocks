@@ -1,5 +1,6 @@
 'use client'
 
+import { boardLook } from '@/registry/components/dashboardblocks/board-parts'
 import { isPlainClick, Link } from '@/registry/components/dashboardblocks/link'
 import { Tag } from '@/registry/components/dashboardblocks/tag'
 import { PersonAvatar } from '@/registry/components/dashboardblocks/team'
@@ -158,14 +159,14 @@ function PipelineStageHeader({
         />
         <span className='truncate'>{label}</span>
         {count !== undefined && (
-          <Tag className='ml-auto'>
+          <Tag className='ms-auto'>
             {count}
             <span className='sr-only'> {count === 1 ? 'item' : 'items'}</span>
           </Tag>
         )}
       </h3>
       {total !== undefined && (
-        <p className='text-muted-foreground pl-4.5 text-xs tabular-nums'>
+        <p className='text-muted-foreground ps-4.5 text-xs tabular-nums'>
           <span className='sr-only'>Total </span>
           {total}
         </p>
@@ -218,9 +219,11 @@ function PipelineCard({
     <div
       data-open={open || undefined}
       className={cn(
-        'bg-muted/50 flex flex-col gap-3 rounded-xl p-3',
+        boardLook.card,
+        'gap-3',
         opens &&
-          'has-[[data-slot=pipeline-card-trigger]:focus-visible]:ring-ring/50 hover:bg-muted data-open:bg-muted relative transition-colors has-[[data-slot=pipeline-card-trigger]:focus-visible]:ring-3',
+          `${boardLook.cardOpens} has-[[data-slot=pipeline-card-trigger]:focus-visible]:ring-ring/50 transition-colors has-[[data-slot=pipeline-card-trigger]:focus-visible]:ring-3`,
+        open && boardLook.cardOpen,
         className,
       )}
     >
@@ -247,13 +250,13 @@ function PipelineCard({
           )}
           {subtitle && <p className='text-muted-foreground text-xs'>{subtitle}</p>}
         </div>
-        {action && <div className='relative z-10 -mt-1 -mr-1 shrink-0'>{action}</div>}
+        {action && <div className='relative z-10 -mt-1 -me-1 shrink-0'>{action}</div>}
       </div>
       <div className='flex items-center gap-2'>
         {value !== undefined && (
           <span className='text-sm font-medium tabular-nums'>{value}</span>
         )}
-        <PipelineAge className='ml-auto' days={days} expectedDays={expectedDays} />
+        <PipelineAge className='ms-auto' days={days} expectedDays={expectedDays} />
         {owner && <PipelineOwner avatar={ownerAvatar} name={owner} />}
       </div>
     </div>

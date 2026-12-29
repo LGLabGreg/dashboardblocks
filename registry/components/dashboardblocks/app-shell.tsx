@@ -120,7 +120,28 @@ interface AppNavProps {
   sections: NavSection[]
 }
 
+/** The one link to mark: with `/projects` and `/projects/12` both listed, only the one that's open. */
+function getActiveHref(
+  items: { href?: string; items?: { href: string }[] }[],
+  pathname: string,
+) {
+  return items
+    .flatMap((item) => [item.href, ...(item.items ?? []).map(({ href }) => href)])
+    .filter((href) => href !== undefined)
+    .reduce<string | undefined>(
+      (longest, href) =>
+        isActiveHref(href, pathname) && href.length > (longest?.length ?? 0)
+          ? href
+          : longest,
+      undefined,
+    )
+}
+
 function AppNav({ className, pathname, sections }: AppNavProps) {
+  const activeHref = getActiveHref(
+    sections.flatMap(({ items }) => items),
+    pathname,
+  )
   return (
     <TooltipProvider>
       {sections.map((section, index) => (
@@ -128,7 +149,12 @@ function AppNav({ className, pathname, sections }: AppNavProps) {
           {section.label && <SidebarGroupLabel>{section.label}</SidebarGroupLabel>}
           <SidebarMenu>
             {section.items.map((item) => (
-              <AppNavItem key={item.title} item={item} pathname={pathname} />
+              <AppNavItem
+                key={item.href ?? item.title}
+                activeHref={activeHref}
+                item={item}
+                pathname={pathname}
+              />
             ))}
           </SidebarMenu>
         </SidebarGroup>
@@ -142,12 +168,19 @@ function useRailTooltip() {
   return (label: string) => (isMobile ? undefined : label)
 }
 
-function AppNavItem({ item, pathname }: { item: NavItem; pathname: string }) {
+function AppNavItem({
+  activeHref,
+  item,
+  pathname,
+}: {
+  activeHref?: string
+  item: NavItem
+  pathname: string
+}) {
   const { setOpen, state } = useSidebar()
   const closeMobile = useCloseMobileSidebar()
   const railTooltip = useRailTooltip()
-  const childActive =
-    item.items?.some((child) => isActiveHref(child.href, pathname)) ?? false
+  const childActive = item.items?.some((child) => child.href === activeHref) ?? false
   const [expanded, setExpanded] = useState(childActive)
   const [wasChildActive, setWasChildActive] = useState(childActive)
   if (childActive !== wasChildActive) {
@@ -174,11 +207,10 @@ function AppNavItem({ item, pathname }: { item: NavItem; pathname: string }) {
   }
 
   if (!item.items?.length) {
-    const active = item.href !== undefined && isActiveHref(item.href, pathname)
     return (
       <SidebarMenuItem>
         <SidebarMenuButton
-          isActive={active}
+          isActive={item.href !== undefined && item.href === activeHref}
           tooltip={railTooltip(item.title)}
           render={
             <Link
@@ -230,7 +262,7 @@ function AppNavItem({ item, pathname }: { item: NavItem; pathname: string }) {
             <SidebarMenuSubItem key={child.href}>
               <SidebarMenuSubButton
                 render={<Link href={child.href} onClick={closeMobile} />}
-                isActive={isActiveHref(child.href, pathname)}
+                isActive={child.href === activeHref}
                 aria-current={child.href === pathname ? 'page' : undefined}
               >
                 <span>{child.title}</span>
@@ -751,7 +783,7 @@ function AppHeader({ children, className }: AppHeaderProps) {
   return (
     <header
       className={cn(
-        'bg-background sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b px-4 print:hidden [html:has(&)]:scroll-pt-14',
+        'bg-background sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b px-4 print:hidden [html:has(&)]:scroll-pt-14 [html:has(&)]:[--sticky-top:3.5rem]',
         className,
       )}
     >
@@ -1188,6 +1220,7 @@ function SidebarLayoutHead({
   nav,
   pathname,
 }: Pick<SidebarLayoutProps, 'brand' | 'nav' | 'pathname'>) {
+  const activeHref = getActiveHref(nav ?? [], pathname)
   return (
     <SidebarHeader>
       <div className='flex h-10 items-center justify-between gap-2 ps-2'>
@@ -1198,7 +1231,12 @@ function SidebarLayoutHead({
         <TooltipProvider>
           <SidebarMenu>
             {nav.map((item) => (
-              <AppNavItem key={item.title} item={item} pathname={pathname} />
+              <AppNavItem
+                key={item.href ?? item.title}
+                activeHref={activeHref}
+                item={item}
+                pathname={pathname}
+              />
             ))}
           </SidebarMenu>
         </TooltipProvider>
@@ -1226,12 +1264,13 @@ interface TopNavProps {
 }
 
 function TopNav({ className, items, pathname, variant }: TopNavProps) {
+  const activeHref = getActiveHref(items, pathname)
   return (
     <nav aria-label='Main' className={cn('min-w-0 flex-1', className)}>
       <TabLinks
         items={items}
         pathname={pathname}
-        isActive={(href) => isActiveHref(href, pathname)}
+        isActive={(href) => href === activeHref}
         variant={variant}
       />
     </nav>
@@ -1293,10 +1332,11 @@ function MobileNavLinks({
   onNavigate,
   pathname,
 }: Pick<MobileNavProps, 'items' | 'pathname'> & { onNavigate: () => void }) {
+  const activeHref = getActiveHref(items, pathname)
   return (
     <ul className='flex flex-col gap-0.5'>
       {items.map((item) => {
-        const active = isActiveHref(item.href, pathname)
+        const active = item.href === activeHref
         return (
           <li key={item.href}>
             <Link

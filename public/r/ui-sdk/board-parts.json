@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "board-parts",
+  "title": "Board Parts",
+  "description": "The look every board of cards in columns shares: its columns, cards, open card, Move button and loading cards.",
+  "registryDependencies": [
+    "https://www.dashboardblocks.com/r/ui-sdk/block-state.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/dashboardblocks/board-parts.tsx",
+      "content": "'use client'\n\nimport { Skeleton } from '@/registry/components/dashboardblocks/block-state'\n\n/** The one look of every board of cards in columns, so boards in an app match. */\nconst boardLook = {\n  card: 'group/board-card bg-background relative flex flex-col rounded-xl border p-3 text-sm',\n  /** On a Move button: it shows on hover, on focus and while its menu is open, and always on touch. */\n  cardMenu:\n    'opacity-0 transition-opacity group-hover/board-card:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100',\n  /** The card whose record is open beside the board. */\n  cardOpen: 'bg-muted [&_.text-muted-foreground]:text-foreground/70',\n  /** A card that opens its record. */\n  cardOpens:\n    'hover:bg-muted cursor-pointer hover:[&_.text-muted-foreground]:text-foreground/70',\n  column: 'bg-muted/50 flex shrink-0 snap-start flex-col rounded-2xl p-2',\n}\n\nfunction BoardCardSkeletons({ count = 2 }: { count?: number }) {\n  return (\n    <div aria-hidden data-slot='board-card-skeletons' className='flex flex-col gap-2'>\n      {Array.from({ length: count }, (_, index) => (\n        <div\n          key={index}\n          className='bg-background flex flex-col gap-3 rounded-xl border p-3'\n        >\n          <Skeleton className='h-3 w-16' />\n          <Skeleton className='h-4 w-4/5' />\n          <Skeleton className='h-3 w-2/5' />\n        </div>\n      ))}\n    </div>\n  )\n}\n\nexport { BoardCardSkeletons, boardLook }\n",
+      "type": "registry:component",
+      "target": "@components/dashboardblocks/board-parts.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

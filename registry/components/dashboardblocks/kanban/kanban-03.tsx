@@ -36,6 +36,8 @@ interface Ticket extends KanbanItem {
 }
 
 interface Kanban3Props extends BlockStateProps {
+  /** Photos by name. A person without one shows their initials. */
+  avatars?: Record<string, string>
   columns: KanbanColumnDef[]
   /** Pass a fixed date, so SLA times render the same on the server and in the browser. */
   now: Date
@@ -54,6 +56,11 @@ const noTickets: Ticket[] = []
 const inMinutes = (minutes: number) => new Date(NOW + minutes * 60_000)
 
 const exampleProps: Kanban3Props = {
+  avatars: {
+    'Kwame Asante': '/images/avatar-08.webp',
+    'Mei Chen': '/images/avatar-10.webp',
+    'Sofia Marin': '/images/avatar-01.webp',
+  },
   columns: [
     { color: 'var(--color-chart-3)', id: 'new', title: 'New' },
     { color: 'var(--color-chart-2)', id: 'open', title: 'Open', wipLimit: 5 },
@@ -231,6 +238,7 @@ const channelIcons = {
 
 const Kanban3 = (props: Kanban3Props) => {
   const {
+    avatars,
     columns,
     now,
     onAdd = saveTicket,
@@ -332,11 +340,14 @@ const Kanban3 = (props: Kanban3Props) => {
               >
                 {getColumnItems(tickets, column.id).map((ticket) => (
                   <KanbanCard key={ticket.id} item={ticket}>
-                    <div className='text-muted-foreground flex min-h-6 items-center gap-2 pr-7 text-xs [&_svg]:size-3.5'>
-                      {channelIcons[ticket.channel]}
-                      <span className='sr-only'>By {ticket.channel}, </span>
-                      <span className='font-mono'>#{ticket.number}</span>
-                      <KanbanPriority priority={ticket.priority} showLabel />
+                    <div className='flex min-h-6 items-center gap-2'>
+                      <div className='text-muted-foreground flex min-w-0 flex-1 items-center gap-2 text-xs [&_svg]:size-3.5'>
+                        {channelIcons[ticket.channel]}
+                        <span className='sr-only'>By {ticket.channel}, </span>
+                        <span className='font-mono'>#{ticket.number}</span>
+                        <KanbanPriority priority={ticket.priority} showLabel />
+                      </div>
+                      <KanbanCardMenu className='-me-1' />
                     </div>
                     <div className='flex flex-col gap-0.5'>
                       <KanbanCardTitle />
@@ -344,7 +355,6 @@ const Kanban3 = (props: Kanban3Props) => {
                         {ticket.customer ?? 'Added on the board'}
                       </p>
                     </div>
-                    <KanbanCardMenu className='absolute top-3 right-2' />
                     {column.id !== 'solved' && (
                       <div className='flex min-h-6 items-center gap-2'>
                         <SlaLabel
@@ -354,11 +364,12 @@ const Kanban3 = (props: Kanban3Props) => {
                         />
                         {ticket.assignee ? (
                           <KanbanAssignees
-                            className='ml-auto'
+                            avatars={avatars}
+                            className='ms-auto'
                             names={[ticket.assignee]}
                           />
                         ) : (
-                          <span className='text-muted-foreground ml-auto text-xs'>
+                          <span className='text-muted-foreground ms-auto text-xs'>
                             Unassigned
                           </span>
                         )}

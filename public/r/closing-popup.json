@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "closing-popup",
+  "title": "Closing Popup",
+  "description": "The selector for a dialog or popover that is animating out, the same in Base UI, Radix UI and UI SDK.",
+  "files": [
+    {
+      "path": "registry/lib/dashboardblocks/closing-popup.ts",
+      "content": "/** What a dialog or popover animating out carries until it unmounts, in Base UI, Radix UI and UI SDK. */\nconst CLOSING_POPUP = '[data-ending-style], [data-state=\"closed\"], [data-exiting]'\n\nexport { CLOSING_POPUP }\n",
+      "type": "registry:lib",
+      "target": "@lib/dashboardblocks/closing-popup.ts"
+    }
+  ],
+  "type": "registry:lib"
+}

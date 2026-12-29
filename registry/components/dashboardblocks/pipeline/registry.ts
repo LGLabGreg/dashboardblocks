@@ -12,6 +12,7 @@ export const examples: Registry['items'] = [
       registryUrl('announcements'),
       registryUrl('attempt'),
       registryUrl('block-state'),
+      registryUrl('board-parts'),
       registryUrl('format'),
       registryUrl('pipeline'),
       registryUrl('tag'),

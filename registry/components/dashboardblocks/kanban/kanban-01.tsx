@@ -42,6 +42,8 @@ interface SprintIssue extends KanbanItem {
 }
 
 interface Kanban1Props extends BlockStateProps {
+  /** Photos by name. A person without one shows their initials. */
+  avatars?: Record<string, string>
   columns: KanbanColumnDef[]
   /** The column that counts as finished: its due dates lose their urgency. */
   doneColumn: string
@@ -71,6 +73,13 @@ const labels = {
 } satisfies Record<string, KanbanLabelDef>
 
 const exampleProps: Kanban1Props = {
+  avatars: {
+    'Aiko Tanaka': '/images/avatar-09.webp',
+    'Lena Fischer': '/images/avatar-03.webp',
+    'Noah Becker': '/images/avatar-17.webp',
+    'Priya Nair': '/images/avatar-02.webp',
+    'Tomás Ortega': '/images/avatar-06.webp',
+  },
   columns: [
     { color: 'var(--color-muted-foreground)', id: 'backlog', title: 'Backlog' },
     { color: 'var(--color-chart-3)', id: 'todo', title: 'To do' },
@@ -210,6 +219,7 @@ const exampleProps: Kanban1Props = {
 
 const Kanban1 = (props: Kanban1Props) => {
   const {
+    avatars,
     columns,
     doneColumn,
     issues: loadedIssues = noIssues,
@@ -268,15 +278,15 @@ const Kanban1 = (props: Kanban1Props) => {
               <KanbanColumn key={column.id} column={column}>
                 {getColumnItems(issues, column.id).map((issue) => (
                   <KanbanCard key={issue.id} item={issue}>
-                    <div className='flex min-h-6 items-center gap-2 pr-7'>
+                    <div className='flex min-h-6 items-center gap-2'>
                       <span className='text-muted-foreground font-mono text-xs'>
                         {issue.key}
                       </span>
-                      <KanbanPriority className='mr-auto' priority={issue.priority} />
-                      <KanbanAssignees names={issue.assignees} />
+                      <KanbanPriority className='me-auto' priority={issue.priority} />
+                      <KanbanCardMenu />
+                      <KanbanAssignees avatars={avatars} names={issue.assignees} />
                     </div>
                     <KanbanCardTitle />
-                    <KanbanCardMenu className='absolute top-3 right-2' />
                     {issue.labels.length > 0 && <KanbanLabels labels={issue.labels} />}
                     <div className='flex flex-wrap items-center gap-x-3 gap-y-2 empty:hidden'>
                       {issue.due && (

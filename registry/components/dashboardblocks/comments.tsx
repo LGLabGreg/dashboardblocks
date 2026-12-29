@@ -569,6 +569,7 @@ function CommentComposer({
       setError(emptyMessage)
       return textareaRef.current?.focus()
     }
+    textareaRef.current?.focus()
     setIsSubmitting(true)
     try {
       const refused = await onSubmit(body)

@@ -33,6 +33,8 @@ interface Deal extends KanbanItem {
 }
 
 interface Kanban2Props extends BlockStateProps {
+  /** Photos by name. A person without one shows their initials. */
+  avatars?: Record<string, string>
   closedColumns: { lost: string; won: string }
   columns: KanbanColumnDef[]
   /** Leave out, or pass none, to show the empty state. */
@@ -49,6 +51,12 @@ const noDeals: Deal[] = []
 const inDays = (days: number) => new Date(NOW + days * 86_400_000)
 
 const exampleProps: Kanban2Props = {
+  avatars: {
+    'Aiko Tanaka': '/images/avatar-09.webp',
+    'Jonas Weber': '/images/avatar-07.webp',
+    'Luis Romero': '/images/avatar-13.webp',
+    'Maya Patel': '/images/avatar-16.webp',
+  },
   closedColumns: { lost: 'lost', won: 'won' },
   columns: [
     { color: getStageColor(0, 4), id: 'lead', title: 'Lead' },
@@ -180,6 +188,7 @@ function sumValue(deals: Deal[]) {
 
 const Kanban2 = (props: Kanban2Props) => {
   const {
+    avatars,
     closedColumns,
     columns,
     deals: loadedDeals = noDeals,
@@ -266,13 +275,17 @@ const Kanban2 = (props: Kanban2Props) => {
                             {deal.description}
                           </p>
                         </div>
-                        <KanbanCardMenu className='-my-1 -mr-1' />
+                        <KanbanCardMenu className='-my-1 -me-1' />
                       </div>
                       <div className='flex items-center gap-2'>
                         <span className='font-medium tabular-nums'>
                           {formatCurrency(deal.value)}
                         </span>
-                        <KanbanAssignees className='ml-auto' names={[deal.owner]} />
+                        <KanbanAssignees
+                          avatars={avatars}
+                          className='ms-auto'
+                          names={[deal.owner]}
+                        />
                       </div>
                       {!isClosed && (
                         <div className='flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-t pt-2.5 text-xs'>
@@ -281,7 +294,7 @@ const Kanban2 = (props: Kanban2Props) => {
                             {deal.nextStep}
                           </p>
                           <KanbanDueDate
-                            className='ml-auto shrink-0'
+                            className='ms-auto shrink-0'
                             date={deal.nextStepAt}
                             now={now}
                           />
